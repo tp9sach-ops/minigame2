@@ -2,7 +2,7 @@
 (function () {
   var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .62;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  /* TAY THẬT CỦA CỌP: chỉ XOAY xương bắp tay + cẳng tay (IK 2 khớp). Không scale, không vẽ tay giả,
+  /* TAY THẬT CỦA CỌ P: chỉ XOAY xương bắt tay + cẳng tay (IK 2 khớp). Không scale, không vẽ tay giả,
      nên chiều dài và độ dày mọi bộ phận giữ nguyên 100%. Với không tới thì cả thân cọp dịch lại gần. */
   var PAW = .035 * 3; /* tâm bàn tay cách cổ tay (đơn vị xương) */
   var w = 0, ax = 0, ay = 0, az = 0, base = null;
@@ -62,7 +62,7 @@
       act.forEach(function (p) { var g = goal(p); tx += g.x / act.length; ty += g.y / act.length; tz += p.slot.g.position.z / act.length; });
       tx = Math.max(-2.2, Math.min(2.2, tx - (act.length === 1 ? act[0].side * .8 : 0)));
       ty = Math.max(-.85, Math.min(.25, ty + .35 - 1.78 - (base.y + 1.4)));
-      tz = Math.max(-.25, Math.min(.45, tz - .72 - base.z));
+      tz = Math.max(-.25, Math.min(.45, tz - .95 - base.z));
     }
     var k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
     tg.g.position.set(base.x + ax, base.y + ay, base.z + az);
