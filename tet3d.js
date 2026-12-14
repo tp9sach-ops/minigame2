@@ -31,25 +31,52 @@
     var band = new TH.Mesh(new TH.CylinderGeometry(.585, .6, .09, 40, 1, true), RED); band.position.y = .24; g.add(band);
     var pl = new TH.Mesh(new TH.CircleGeometry(.19, 28), new TH.MeshBasicMaterial({ map: plaqueTex(), transparent: true })); pl.position.set(0, .4, .565); pl.rotation.x = -.12; g.add(pl);
     [-1, 1].forEach(function (s) {
-      var holder = new TH.Group(), edge = new TH.Mesh(wingGeo(.58, .25), GOLD), body = new TH.Mesh(wingGeo(.54, .19), BLACK); body.position.set(.02, 0, .03);
+      var holder = new TH.Group(), edge = new TH.Mesh(wingGeo(.46, .2), GOLD), body = new TH.Mesh(wingGeo(.43, .15), BLACK); body.position.set(.02, 0, .03);
       holder.add(edge, body); holder.position.set(s * .5, .44, -.3); holder.rotation.z = s * .2; holder.rotation.y = s > 0 ? -.32 : Math.PI + .32;
       if (s < 0) holder.position.x = -.5; g.add(holder);
     });
     g.traverse(function (m) { m.frustumCulled = false; });
     return g;
   }
-  function placeHat() {
+  var hatRel = null, hatOff = null, patched = false, HAT_Y = .98, HAT_S = .92;
+  /* màu cọp ấm hơn (cam vàng) – chỉ đổi màu da/lông, không đổi hình; decal logo ngực lùi lại để không đè lên nắp */
+  function patchTiger(tg) {
+    patched = true; window.__tg = tg;
+    tg.g.traverse(function (m) {
+      var ms = m.material; if (!m.isMesh || !ms) return; (Array.isArray(ms) ? ms : [ms]).forEach(function (mt) {
+        if (mt.polygonOffset && mt.polygonOffsetFactor < 0) { mt.polygonOffsetFactor = -1; mt.polygonOffsetUnits = -1; mt.needsUpdate = true; }
+        if (mt.isMeshStandardMaterial && mt.map && !mt.userData.warm) {
+          mt.userData.warm = 1;
+          mt.onBeforeCompile = function (sh) {
+            sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' +
+              'float mx_ = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b), mn_ = min(min(diffuseColor.r, diffuseColor.g), diffuseColor.b);\n' +
+              'float sat_ = (mx_ - mn_) / max(mx_, .001); float w_ = smoothstep(.10, .34, sat_) * step(diffuseColor.g, diffuseColor.r * 1.03) * step(diffuseColor.b, diffuseColor.g);\n' +
+              'vec3 warm_ = vec3(1.0, .56, .20) * mx_ * 1.08; diffuseColor.rgb = mix(diffuseColor.rgb, warm_, w_ * .88);');
+          };
+          mt.customProgramCacheKey = function () { return 'warm1'; }; mt.needsUpdate = true;
+        }
+      });
+    });
+  }
+  /* mũ bám theo xương đầu: cùng vị trí VÀ cùng hướng nên cọp gật/quay đầu mũ đi theo, không trượt */
+  function placeHat(dt) {
     var tg = tigerFn(), R = window.TigerRig; if (!tg || !R || !tg.bones) return;
+    if (!patched) patchTiger(tg);
     if (!hat) {
       try { if (tg.band) tg.band.visible = false; hat = makeHat(); S.add(hat); } catch (e) { hat = null; hatTried = 99; return; }
     }
     var hb = tg.bones[R.IDX['head']], p = new TH.Vector3(), q = new TH.Quaternion(), sc = new TH.Vector3();
     tg.band && (tg.band.visible = false);
     hb.updateWorldMatrix(true, false); hb.matrixWorld.decompose(p, q, sc);
-    var k = tg.g.scale.x; hat.scale.setScalar(k * 1.02);
-    var up = new TH.Vector3(0, 1, 0).applyQuaternion(q), fw = new TH.Vector3(0, 0, 1);
-    hat.position.copy(p); hat.position.y += k * 1.05;
-    hat.quaternion.identity(); hat.rotation.x = -.05;
+    var k = tg.g.scale.x;
+    if (!hatRel) {
+      var qi = q.clone().invert();
+      hatRel = qi.clone().multiply(new TH.Quaternion().setFromEuler(new TH.Euler(-.05, 0, 0)));
+      hatOff = new TH.Vector3(0, k * HAT_Y, 0).applyQuaternion(qi);
+      hat.scale.setScalar(k * HAT_S);
+    }
+    hat.position.copy(hatOff.clone().applyQuaternion(q).add(p));
+    hat.quaternion.copy(q.multiply(hatRel));
   }
 
   /* ---------------- CÂY MAI / ĐÀO 3D ---------------- */
@@ -78,13 +105,16 @@
     if (!mai) { var lf = new TH.InstancedMesh(new TH.SphereGeometry(.07, 6, 4), mat({ color: 0x2f8a3a, roughness: .8 }), 60); for (i = 0; i < 60; i++) { t = tips[i % tips.length]; m4.makeScale(1.3, .5, 1); m4.setPosition(t.x + rnd(-.6, .6), t.y + rnd(-.6, .4), t.z + rnd(-.4, .4)); lf.setMatrixAt(i, m4); } g.add(lf); }
     g.scale.setScalar(h / 3); g.position.set(x, -1.4, z); S.add(g); trees.push(g);
   }
-  function lantern(x, y, z) {
-    var g = new TH.Group(), r = mat({ color: 0xd9142c, emissive: 0xaa0a18, emissiveIntensity: .9, roughness: .4 }), go = mat({ color: 0xf6c21a, metalness: .7, roughness: .3, emissive: 0x4a3000 });
-    var b = new TH.Mesh(new TH.SphereGeometry(.4, 20, 14), r); b.scale.set(1, .82, 1); g.add(b);
-    var t = new TH.Mesh(new TH.CylinderGeometry(.16, .16, .08, 16), go); t.position.y = .36; g.add(t); var d = t.clone(); d.position.y = -.36; g.add(d);
-    var ta = new TH.Mesh(new TH.CylinderGeometry(.03, .06, .5, 8), go); ta.position.y = -.62; g.add(ta);
-    var s = new TH.Mesh(new TH.CylinderGeometry(.01, .01, 2, 4), go); s.position.y = .5 + 1; g.add(s);
-    g.position.set(x, y, z); g.userData.s = rnd(0, 6); S.add(g); lanterns.push(g);
+  function lantern(x, y, z, sz) {
+    sz = sz || 1;
+    var g = new TH.Group(), r = mat({ color: 0xd9142c, emissive: 0xb00c1c, emissiveIntensity: .85, roughness: .35 }), go = mat({ color: 0xf6c21a, metalness: .75, roughness: .28, emissive: 0x4a3000 }), i;
+    var b = new TH.Mesh(new TH.SphereGeometry(.42, 28, 18), r); b.scale.set(1, .86, 1); b.position.y = -1.5; g.add(b);
+    for (i = 0; i < 6; i++) { var rb = new TH.Mesh(new TH.TorusGeometry(.42, .012, 6, 40), go); rb.scale.set(1, .86, 1); rb.position.y = -1.5; rb.rotation.y = i * Math.PI / 6; g.add(rb); }
+    [.37, -.37].forEach(function (dy) { var c = new TH.Mesh(new TH.CylinderGeometry(.17, .19, .09, 20), go); c.position.y = -1.5 + dy; g.add(c); });
+    var st = new TH.Mesh(new TH.CylinderGeometry(.012, .012, 1.14, 4), go); st.position.y = -.57; g.add(st);
+    for (i = 0; i < 7; i++) { var a = (i / 7) * Math.PI * 2, ta = new TH.Mesh(new TH.CylinderGeometry(.008, .008, .4, 4), i % 2 ? r : go); ta.position.set(Math.cos(a) * .07, -2.1, Math.sin(a) * .07); g.add(ta); }
+    var kn = new TH.Mesh(new TH.SphereGeometry(.07, 10, 8), r); kn.position.y = -1.88; g.add(kn);
+    g.scale.setScalar(sz); g.position.set(x, y + 1.5 * sz, z); g.userData.s = rnd(0, 6); S.add(g); lanterns.push(g);
   }
 
   /* ---------------- PHÔNG NỀN TẾT ---------------- */
@@ -118,7 +148,7 @@
     wall = new TH.Mesh(new TH.PlaneGeometry(56, 28), new TH.MeshBasicMaterial({ map: wallTex(), fog: false, toneMapped: false })); wall.position.set(0, 6, -9); S.add(wall);
     if (floorM) { floorM.material.map = floorTex(); floorM.material.color.set(0x8c7f78); floorM.material.needsUpdate = true; }
     tree('mai', -3.7, -3.4, 3.6); tree('dao', 3.7, -3.4, 3.6); tree('dao', -6.6, -5.2, 4.4); tree('mai', 6.6, -5.2, 4.4);
-    [[-2.2, 3.6], [2.2, 3.6], [-5.5, 3.2], [5.5, 3.2], [0, 4.2]].forEach(function (p, i) { lantern(p[0], p[1], -5 - (i % 2)); });
+    [[-2.4, 3.9, 1], [2.4, 3.9, 1], [-5.2, 3.6, 1.15], [5.2, 3.6, 1.15], [0, 4.6, .9], [-3.8, 4.4, .8], [3.8, 4.4, .8]].forEach(function (p, i) { lantern(p[0], p[1], -5 - (i % 2), p[2]); });
     ready = true;
   }
   window.HTTet = {
@@ -128,7 +158,7 @@
       try {
         lanterns.forEach(function (l) { l.rotation.z = Math.sin(tm * 1.2 + l.userData.s) * .07; });
         trees.forEach(function (t, i) { t.rotation.z = Math.sin(tm * .8 + i) * .012; });
-        if (hatTried < 99) placeHat();
+        if (hatTried < 99) placeHat(dt);
       } catch (e) { hatTried = 99; }
     }
   };
