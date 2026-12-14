@@ -1,30 +1,26 @@
 /* TAY HỔ: hai tay vươn từ vai cọp tới núm nắp, đậy nắp rồi cầm nắp tráo. shuffle.js nối vào game.js. */
 (function () {
-  var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, UP, KNOB = 1.07;
+  var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .75;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* lông cùng màu cọp: vàng kem, vằn nâu mảnh */
   function fur() {
-    var c = document.createElement('canvas'); c.width = 64; c.height = 256;
-    var x = c.getContext('2d'); x.fillStyle = '#f7a21b'; x.fillRect(0, 0, 64, 256);
-    x.fillStyle = '#20140c'; for (var y = 30; y < 250; y += 52) x.fillRect(0, y, 64, 14);
+    var c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    var x = c.getContext('2d'); x.fillStyle = '#f4d25c'; x.fillRect(0, 0, 256, 64);
+    x.fillStyle = '#8a5a1e'; [70, 120, 170].forEach(function (u) { x.fillRect(u, 0, 9, 64); });
     return new TH.CanvasTexture(c);
   }
   function mk() {
-    var g = new TH.Group();
-    var skin = new TH.MeshStandardMaterial({ map: fur(), roughness: .8, emissive: 0x3a2200 });
-    var orange = new TH.MeshStandardMaterial({ color: 0xf7a21b, roughness: .8, emissive: 0x3a2200 });
-    var cream = new TH.MeshStandardMaterial({ color: 0xfff0d2, roughness: .9 });
+    var g = new TH.Group(), map = fur();
+    var skin = new TH.MeshStandardMaterial({ map: map, roughness: .8, emissive: 0x3a2e08 });
+    var plain = new TH.MeshStandardMaterial({ color: 0xf4d25c, roughness: .8, emissive: 0x3a2e08 });
+    var cream = new TH.MeshStandardMaterial({ color: 0xfff3dc, roughness: .9, emissive: 0x2a2418 });
     function add(geo, mat) { var m = new TH.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; }
-    var p = {
-      g: g,
-      upper: add(new TH.CylinderGeometry(.17, .22, 1, 14), skin),
-      fore: add(new TH.CylinderGeometry(.2, .16, 1, 14), skin),
-      elbow: add(new TH.SphereGeometry(.18, 14, 10), orange),
-      hand: new TH.Group(), pos: new TH.Vector3(), from: new TH.Vector3(), slot: null, side: 1
-    };
-    var palm = new TH.Mesh(new TH.SphereGeometry(.34, 20, 14), orange); palm.scale.set(1, .6, 1.05); p.hand.add(palm);
+    var p = { g: g, skin: skin, arm: add(new TH.SphereGeometry(.01, 4, 3), skin), root: add(new TH.SphereGeometry(.34, 18, 12), plain),
+      hand: new TH.Group(), pos: new TH.Vector3(), from: new TH.Vector3(), slot: null, side: 1 };
+    var palm = new TH.Mesh(new TH.SphereGeometry(.42, 22, 16), plain); palm.scale.set(1, .62, 1.05); p.hand.add(palm);
     for (var i = 0; i < 4; i++) {
-      var toe = new TH.Mesh(new TH.SphereGeometry(.11, 12, 8), cream);
-      toe.position.set((i - 1.5) * .17, -.08, .3 - Math.abs(i - 1.5) * .05); p.hand.add(toe);
+      var toe = new TH.Mesh(new TH.SphereGeometry(.14, 12, 10), cream);
+      toe.position.set((i - 1.5) * .2, -.07, .36 - Math.abs(i - 1.5) * .06); p.hand.add(toe);
     }
     g.add(p.hand); g.visible = false; G.S.add(g); return p;
   }
@@ -44,17 +40,17 @@
     ['upperarm.L', 'upperarm.R'].forEach(function (n) { var k = hide ? .001 : 1; tg.bones[R.IDX[n]].scale.set(k, k, k); });
   }
   function goal(p) {
-    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + s.lift.position.y + KNOB, s.g.position.z); }
-    var h = shoulder(p); return new TH.Vector3(h.x + p.side * .5, h.y - .2, h.z + .9);
+    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .22, s.g.position.z); }
+    var h = shoulder(p); return new TH.Vector3(h.x + p.side * .5, h.y - .6, h.z + 1);
   }
-  function seg(m, a, b) {
-    var d = new TH.Vector3().subVectors(b, a), L = d.length() || .001;
-    m.position.addVectors(a, b).multiplyScalar(.5); m.scale.set(1, L, 1); m.quaternion.setFromUnitVectors(UP, d.multiplyScalar(1 / L));
-  }
+  /* một cánh tay liền, cong ra hai bên và luôn nằm dưới mặt cọp */
   function draw(p) {
     var h = shoulder(p), e = new TH.Vector3().addVectors(h, p.pos).multiplyScalar(.5);
-    e.x += p.side * .7; e.y += .8;
-    seg(p.upper, h, e); seg(p.fore, e, p.pos); p.elbow.position.copy(e); p.hand.position.copy(p.pos);
+    e.x += p.side * .55; e.y = Math.max(h.y, p.pos.y) + .1;
+    var old = p.arm.geometry;
+    p.arm.geometry = new TH.TubeGeometry(new TH.QuadraticBezierCurve3(h, e, p.pos), 18, .29, 14, false);
+    old.dispose();
+    p.root.position.copy(h); p.hand.position.copy(p.pos);
   }
   function show() {
     if (on) return;
@@ -72,7 +68,7 @@
     return new Promise(function (r) { done = r; });
   }
   window.HTPaw = {
-    init: function (o) { G = o; TH = o.TH; UP = new TH.Vector3(0, 1, 0); paws = [mk(), mk()]; paws[0].side = -1; },
+    init: function (o) { G = o; TH = o.TH; paws = [mk(), mk()]; paws[0].side = -1; },
     frame: function (dt) {
       if (!on) return;
       mv += dt;
