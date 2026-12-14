@@ -1,0 +1,21 @@
+/* Giao diện TẾT cho Hổ Tráo Ly: ghi đè màu của style.css (xanh Giáng Sinh -> đỏ + vàng). */
+html,body{background:radial-gradient(ellipse at 50% 0,#c4161c 0,#8a0f1a 50%,#3a050b 100%)}
+#gate{background:radial-gradient(circle,rgba(255,215,0,.16) 2px,transparent 2.5px) 0 0/28px 28px,radial-gradient(ellipse at 50% 0,#c4161c 0,#8a0f1a 52%,#3a050b 100%)}
+.top h1,#gate h2{color:#ffd54a;text-shadow:0 3px 0 #5a0610,0 7px 0 rgba(0,0,0,.3),0 0 22px #ffb30066}
+#gate h3{color:#fff1c2;text-shadow:0 2px 0 #5a0610}
+.sub,#gate p,.box p{color:#ffe9b8}
+.mute{background:#3a050bcc}
+.msg{background:#3a050bcc}
+.card{background:#4a0810e6;border-color:#ffd54a}
+.card input{border-color:#b8323a}
+.card input:focus{border-color:#ffd54a}
+.err{color:#ffd0c0}
+.box{background:linear-gradient(#a8141e,#5e0a12);border-color:#ffd54a}
+.box h2{color:#fff1c2}
+.box h1{color:#ffd54a;text-shadow:0 3px 0 #5a0610}
+.sn{display:none}
+.pt{position:fixed;top:-24px;z-index:1;opacity:.9;pointer-events:none;animation:fall linear infinite}
+.lan{position:fixed;top:calc(62px + env(safe-area-inset-top));z-index:4;font-size:clamp(30px,8vw,48px);line-height:1;pointer-events:none;transform-origin:top center;animation:sw 3s ease-in-out infinite;filter:drop-shadow(0 4px 8px #0007)}
+.lan.l{left:8px}.lan.r{right:8px;animation-delay:-1.5s}
+@keyframes sw{50%{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.lan{animation:none}.pt{display:none}}
