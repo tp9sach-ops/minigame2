@@ -19,3 +19,26 @@ html,body{background:radial-gradient(ellipse at 50% 0,#c4161c 0,#8a0f1a 50%,#3a0
 .lan.l{left:8px}.lan.r{right:8px;animation-delay:-1.5s}
 @keyframes sw{50%{transform:rotate(7deg)}}
 @media(prefers-reduced-motion:reduce){.lan{animation:none}.pt{display:none}}
+
+/* ---- luồng mới: màn đầu chỉ có nút BẮT ĐẦU; hóa đơn + chia sẻ sau khi trúng ---- */
+body.rsopen #panel{display:none!important}
+#panel.start{width:min(92vw,420px);padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+#panel.start .btn{font-size:clamp(22px,6vw,28px);padding:16px 18px 13px;animation:gpu 1.6s ease-in-out infinite}
+#panel.start .err{color:#ffe9b8}
+.modal .box{max-height:94vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(#a81222,#5a0a14);border-color:#ffd54a}
+.box .big{font-size:56px}.box .gimg{display:block;margin:6px auto;max-width:180px;max-height:150px;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.box input,.box textarea{width:100%;font:inherit;font-size:16px;font-weight:600;padding:11px 13px;margin:6px 0;border-radius:12px;border:2px solid #b8323a;background:#fff;color:#3b1d0a;box-sizing:border-box}
+.box input:focus{outline:0;border-color:#ffd54a}
+.box textarea{font-size:14px;line-height:1.45;background:#fffaf0;border-color:#ffd54a;resize:none}
+.box .btn{margin-top:8px}.box .btn.alt{background:#fff;color:#7a0a1c;border-bottom-color:#c9b9a0}
+.box .cim{display:block;width:100%;max-width:300px;margin:8px auto;border-radius:14px;border:3px solid #ffd54a;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.box details{margin:10px 0;text-align:left;color:#ffe9b8;font-weight:700}.box summary{cursor:pointer;text-align:center}
+.box .err{color:#ffd0d0}
+@media(min-aspect-ratio:11/10){.top h1{font-size:clamp(26px,5.2vh,38px)}.sub{font-size:12px}}
+
+/* thông báo nằm dưới bàn để không che mặt cọp và mũ */
+.msg{top:auto!important;bottom:calc(104px + env(safe-area-inset-bottom))!important}
+@media(min-aspect-ratio:11/10){.msg{bottom:calc(92px + env(safe-area-inset-bottom))!important}}
+.msg{width:max-content}
+.msg.big{font-size:clamp(18px,5vw,26px);line-height:1.3;white-space:nowrap}
+body:has(#panel.start:not([hidden])) .msg{display:none}

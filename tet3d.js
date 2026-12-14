@@ -1,0 +1,135 @@
+/* TẾT 3D: (1) cọp đội MŨ THẦN TÀI (bỏ băng đỏ), (2) sân Tết truyền thống: nền hoàng hôn ửng hồng, vườn mai vàng + đào hồng 3D hai bên,
+   đèn lồng đung đưa, sàn gạch Bát Tràng. Nối vào game.js qua shuffle.js: HTTet.init({TH,S,R,cam,floor,tiger}) rồi HTTet.frame(dt, tm) mỗi khung hình.
+   Hỏng chỗ nào thì bỏ qua chỗ đó, game vẫn chạy. KHÔNG co giãn/kéo dài cọp: mũ chỉ đặt lên đầu theo xương đầu. */
+(function () {
+  var TH, S, cam, floorM, tigerFn, hat = null, hatTried = 0, trees = [], lanterns = [], wall = null, ready = false;
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function mat(o) { return new TH.MeshStandardMaterial(o); }
+
+  /* ---------------- MŨ THẦN TÀI ---------------- */
+  function plaqueTex() {
+    var c = cv(256, 256), x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 10, 128, 128, 120);
+    g.addColorStop(0, '#ffe36a'); g.addColorStop(1, '#e0a400'); x.fillStyle = g; x.beginPath(); x.arc(128, 128, 120, 0, 6.283); x.fill();
+    x.fillStyle = '#c8101f'; x.beginPath(); x.arc(128, 128, 92, 0, 6.283); x.fill();
+    x.strokeStyle = '#ffe36a'; x.lineWidth = 5; x.beginPath(); x.arc(128, 128, 80, 0, 6.283); x.stroke();
+    x.fillStyle = '#ffe36a'; x.font = '900 80px "Playfair Display",Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LỘC', 128, 134);
+    return new TH.CanvasTexture(c);
+  }
+  /* cánh chuồn: tấm dẹt đầu tròn */
+  function wingGeo(L, Hh) {
+    var sh = new TH.Shape(); sh.moveTo(0, -Hh / 2); sh.lineTo(L - Hh / 2, -Hh / 2); sh.absarc(L - Hh / 2, 0, Hh / 2, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(0, Hh / 2); sh.closePath();
+    return new TH.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 });
+  }
+  function makeHat() {
+    var BLACK = mat({ color: 0x15100e, roughness: .38, metalness: .15, emissive: 0x1a0c0c, emissiveIntensity: .6 }),
+        GOLD = mat({ color: 0xf6c21a, roughness: .28, metalness: .75, emissive: 0x5a3a00, emissiveIntensity: .55 }),
+        RED = mat({ color: 0xd9142c, roughness: .35, metalness: .2, emissive: 0x6a0010, emissiveIntensity: .6 });
+    var g = new TH.Group(), pr = [[0, 0], [.62, 0], [.64, .06], [.6, .16], [.56, .42], [.5, .62], [.38, .7], [0, .72]].map(function (p) { return new TH.Vector2(p[0], p[1]); });
+    var cap = new TH.Mesh(new TH.LatheGeometry(pr, 40), BLACK); g.add(cap);
+    var rim = new TH.Mesh(new TH.TorusGeometry(.63, .035, 10, 40), GOLD); rim.rotation.x = Math.PI / 2; rim.position.y = .035; g.add(rim);
+    var band = new TH.Mesh(new TH.CylinderGeometry(.585, .6, .09, 40, 1, true), RED); band.position.y = .24; g.add(band);
+    var pl = new TH.Mesh(new TH.CircleGeometry(.19, 28), new TH.MeshBasicMaterial({ map: plaqueTex(), transparent: true })); pl.position.set(0, .4, .565); pl.rotation.x = -.12; g.add(pl);
+    [-1, 1].forEach(function (s) {
+      var holder = new TH.Group(), edge = new TH.Mesh(wingGeo(.58, .25), GOLD), body = new TH.Mesh(wingGeo(.54, .19), BLACK); body.position.set(.02, 0, .03);
+      holder.add(edge, body); holder.position.set(s * .5, .44, -.3); holder.rotation.z = s * .2; holder.rotation.y = s > 0 ? -.32 : Math.PI + .32;
+      if (s < 0) holder.position.x = -.5; g.add(holder);
+    });
+    g.traverse(function (m) { m.frustumCulled = false; });
+    return g;
+  }
+  function placeHat() {
+    var tg = tigerFn(), R = window.TigerRig; if (!tg || !R || !tg.bones) return;
+    if (!hat) {
+      try { if (tg.band) tg.band.visible = false; hat = makeHat(); S.add(hat); } catch (e) { hat = null; hatTried = 99; return; }
+    }
+    var hb = tg.bones[R.IDX['head']], p = new TH.Vector3(), q = new TH.Quaternion(), sc = new TH.Vector3();
+    tg.band && (tg.band.visible = false);
+    hb.updateWorldMatrix(true, false); hb.matrixWorld.decompose(p, q, sc);
+    var k = tg.g.scale.x; hat.scale.setScalar(k * 1.02);
+    var up = new TH.Vector3(0, 1, 0).applyQuaternion(q), fw = new TH.Vector3(0, 0, 1);
+    hat.position.copy(p); hat.position.y += k * 1.05;
+    hat.quaternion.identity(); hat.rotation.x = -.05;
+  }
+
+  /* ---------------- CÂY MAI / ĐÀO 3D ---------------- */
+  function flowerGeo(r) {
+    var sh = new TH.Shape(), i, a, step = Math.PI * 2 / 5;
+    sh.moveTo(r * .28, 0);
+    for (i = 0; i < 5; i++) { a = i * step; sh.bezierCurveTo(Math.cos(a) * r * 1.25, Math.sin(a) * r * 1.25, Math.cos(a + step) * r * 1.25, Math.sin(a + step) * r * 1.25, Math.cos(a + step) * r * .28, Math.sin(a + step) * r * .28); }
+    return new TH.ShapeGeometry(sh, 6);
+  }
+  function tree(kind, x, z, h) {
+    var g = new TH.Group(), mai = kind === 'mai', col = mai ? 0xffd21a : 0xff8fb8, em = mai ? 0x8a5a00 : 0x8a1a4a;
+    var bark = mat({ color: 0x4a2a16, roughness: .9 }), pot = mat({ color: 0xb3121f, roughness: .5, metalness: .1 }), goldM = mat({ color: 0xf6c21a, metalness: .7, roughness: .3 });
+    var p1 = new TH.Mesh(new TH.CylinderGeometry(.5, .36, .6, 24), pot); p1.position.y = .3; g.add(p1);
+    var p2 = new TH.Mesh(new TH.TorusGeometry(.5, .04, 8, 24), goldM); p2.rotation.x = Math.PI / 2; p2.position.y = .58; g.add(p2);
+    var pts = [], tips = [];
+    function branch(a, b, c, r, depth) {
+      var cu = new TH.QuadraticBezierCurve3(a, b, c); g.add(new TH.Mesh(new TH.TubeGeometry(cu, 10, r, 6, false), bark));
+      if (depth <= 0) { tips.push(c); return; }
+      var n = depth === 2 ? 3 : 2;
+      for (var i = 0; i < n; i++) { var dir = new TH.Vector3(rnd(-1, 1), rnd(.5, 1), rnd(-.5, .5)).normalize().multiplyScalar(rnd(.55, .9) * (depth === 2 ? 1 : .8)); var e = c.clone().add(dir); branch(c, c.clone().add(dir.clone().multiplyScalar(.5)).add(new TH.Vector3(rnd(-.15, .15), rnd(0, .2), 0)), e, r * .62, depth - 1); }
+    }
+    branch(new TH.Vector3(0, .55, 0), new TH.Vector3(rnd(-.25, .25), 1.1, 0), new TH.Vector3(rnd(-.2, .2), 1.9, 0), .1, 2);
+    var N = 520, im = new TH.InstancedMesh(flowerGeo(.11), mat({ color: col, emissive: em, emissiveIntensity: .55, roughness: .6, side: TH.DoubleSide }), N), ro = new TH.Quaternion(), eu = new TH.Euler(), one = new TH.Vector3(), m4 = new TH.Matrix4(), i, t;
+    for (i = 0; i < N; i++) { t = tips[i % tips.length]; var v = new TH.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(.1, .8)); eu.set(rnd(-.7, .4), rnd(-.7, .7), rnd(0, 6.283)); ro.setFromEuler(eu); one.setScalar(rnd(.7, 1.3)); m4.compose(v.add(t), ro, one); im.setMatrixAt(i, m4); }
+    g.add(im);
+    if (!mai) { var lf = new TH.InstancedMesh(new TH.SphereGeometry(.07, 6, 4), mat({ color: 0x2f8a3a, roughness: .8 }), 60); for (i = 0; i < 60; i++) { t = tips[i % tips.length]; m4.makeScale(1.3, .5, 1); m4.setPosition(t.x + rnd(-.6, .6), t.y + rnd(-.6, .4), t.z + rnd(-.4, .4)); lf.setMatrixAt(i, m4); } g.add(lf); }
+    g.scale.setScalar(h / 3); g.position.set(x, -1.4, z); S.add(g); trees.push(g);
+  }
+  function lantern(x, y, z) {
+    var g = new TH.Group(), r = mat({ color: 0xd9142c, emissive: 0xaa0a18, emissiveIntensity: .9, roughness: .4 }), go = mat({ color: 0xf6c21a, metalness: .7, roughness: .3, emissive: 0x4a3000 });
+    var b = new TH.Mesh(new TH.SphereGeometry(.4, 20, 14), r); b.scale.set(1, .82, 1); g.add(b);
+    var t = new TH.Mesh(new TH.CylinderGeometry(.16, .16, .08, 16), go); t.position.y = .36; g.add(t); var d = t.clone(); d.position.y = -.36; g.add(d);
+    var ta = new TH.Mesh(new TH.CylinderGeometry(.03, .06, .5, 8), go); ta.position.y = -.62; g.add(ta);
+    var s = new TH.Mesh(new TH.CylinderGeometry(.01, .01, 2, 4), go); s.position.y = .5 + 1; g.add(s);
+    g.position.set(x, y, z); g.userData.s = rnd(0, 6); S.add(g); lanterns.push(g);
+  }
+
+  /* ---------------- PHÔNG NỀN TẾT ---------------- */
+  function wallTex() {
+    var W = 2048, H = 1024, c = cv(W, H), x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, H), i, k;
+    g.addColorStop(0, '#4a0610'); g.addColorStop(.4, '#a81c26'); g.addColorStop(.75, '#f0703c'); g.addColorStop(1, '#ffc880'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    g = x.createRadialGradient(W / 2, H * .72, 20, W / 2, H * .72, 620); g.addColorStop(0, 'rgba(255,240,180,.85)'); g.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    /* vườn mai đào xa mờ */
+    for (i = 0; i < 70; i++) {
+      var bx = i * 30 + rnd(0, 20), by = H - rnd(10, 90), sc = rnd(.8, 1.5), mai = Math.random() < .5;
+      x.fillStyle = 'rgba(70,14,22,.5)'; x.fillRect(bx - 3 * sc, by - 60 * sc, 6 * sc, 64 * sc);
+      for (k = 0; k < 12; k++) { var ox = rnd(-45, 45) * sc, oy = -60 * sc - rnd(0, 50) * sc, rr = rnd(9, 20) * sc; x.fillStyle = 'rgba(96,20,30,.45)'; x.beginPath(); x.arc(bx + ox, by + oy, rr, 0, 6.283); x.fill(); x.fillStyle = mai ? 'rgba(255,214,60,.85)' : 'rgba(255,165,200,.85)'; x.beginPath(); x.arc(bx + ox + 3, by + oy - 2, rr * .6, 0, 6.283); x.fill(); }
+    }
+    /* cành mai đào rủ từ trên xuống ở hai góc */
+    function limb(x0, dir, mai) {
+      var px = x0, py = -10, a = dir * .5;
+      for (var s = 0; s < 9; s++) { var nx = px + Math.cos(a) * 80 * dir * -1 * -1 + dir * 36, ny = py + 70 + rnd(0, 20); x.strokeStyle = '#3a1810'; x.lineWidth = 6 - s * .4; x.lineCap = 'round'; x.beginPath(); x.moveTo(px, py); x.lineTo(nx, ny); x.stroke();
+        for (var q = 0; q < 14; q++) { var fx = nx + rnd(-70, 70), fy = ny + rnd(-50, 60); x.fillStyle = mai ? '#ffd21a' : '#ff8fb8'; x.beginPath(); x.arc(fx, fy, rnd(4, 8), 0, 6.283); x.fill(); x.fillStyle = mai ? '#ffe98a' : '#ffd0e0'; x.beginPath(); x.arc(fx - 2, fy - 2, 3, 0, 6.283); x.fill(); }
+        px = nx; py = ny; a += rnd(-.3, .3); }
+    }
+    limb(60, 1, true); limb(W - 60, -1, false); limb(430, 1, false); limb(W - 430, -1, true);
+    for (i = 0; i < 160; i++) { x.fillStyle = 'rgba(255,230,140,' + rnd(.15, .5) + ')'; x.beginPath(); x.arc(rnd(0, W), rnd(0, H * .8), rnd(1, 3), 0, 6.283); x.fill(); }
+    var t = new TH.CanvasTexture(c); t.anisotropy = 4; return t;
+  }
+  function floorTex() {
+    var c = cv(512, 512), x = c.getContext('2d'), i, j; x.fillStyle = '#8a2a1a'; x.fillRect(0, 0, 512, 512);
+    for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) { var X = i * 128, Y = j * 128; x.fillStyle = (i + j) % 2 ? '#b5442a' : '#9a3220'; x.fillRect(X + 3, Y + 3, 122, 122); x.strokeStyle = 'rgba(255,214,120,.5)'; x.lineWidth = 3; x.strokeRect(X + 16, Y + 16, 96, 96); x.beginPath(); x.arc(X + 64, Y + 64, 26, 0, 6.283); x.stroke(); x.fillStyle = 'rgba(255,214,120,.35)'; x.beginPath(); x.arc(X + 64, Y + 64, 8, 0, 6.283); x.fill(); }
+    var t = new TH.CanvasTexture(c); t.wrapS = t.wrapT = TH.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 4; return t;
+  }
+  function build() {
+    wall = new TH.Mesh(new TH.PlaneGeometry(56, 28), new TH.MeshBasicMaterial({ map: wallTex(), fog: false, toneMapped: false })); wall.position.set(0, 6, -9); S.add(wall);
+    if (floorM) { floorM.material.map = floorTex(); floorM.material.color.set(0x8c7f78); floorM.material.needsUpdate = true; }
+    tree('mai', -3.7, -3.4, 3.6); tree('dao', 3.7, -3.4, 3.6); tree('dao', -6.6, -5.2, 4.4); tree('mai', 6.6, -5.2, 4.4);
+    [[-2.2, 3.6], [2.2, 3.6], [-5.5, 3.2], [5.5, 3.2], [0, 4.2]].forEach(function (p, i) { lantern(p[0], p[1], -5 - (i % 2)); });
+    ready = true;
+  }
+  window.HTTet = {
+    init: function (o) { TH = o.TH; S = o.S; cam = o.cam; floorM = o.floor; tigerFn = o.tiger; try { build(); } catch (e) { console.warn('Nền Tết lỗi', e); } },
+    frame: function (dt, tm) {
+      if (!ready) return;
+      try {
+        lanterns.forEach(function (l) { l.rotation.z = Math.sin(tm * 1.2 + l.userData.s) * .07; });
+        trees.forEach(function (t, i) { t.rotation.z = Math.sin(tm * .8 + i) * .012; });
+        if (hatTried < 99) placeHat();
+      } catch (e) { hatTried = 99; }
+    }
+  };
+})();

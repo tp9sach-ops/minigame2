@@ -1,65 +1,74 @@
-<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin – Hổ Tráo Ly</title>
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quản lý Hổ Tráo Ly – 9 Sạch</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Be Vietnam Pro",sans-serif;background:#0b3a2a;color:#fff;padding:14px;max-width:900px;margin:0 auto}
-h1{margin:0 0 4px;font-size:24px;color:#ffd27a}h2{margin:22px 0 8px;font-size:18px;color:#fff4cf}.mut{opacity:.8;font-size:14px}
-.banner{background:#7a4a00;border:2px solid #ffd05a;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;font-size:14px}
-.box{background:#06281c;border:2px solid #2b6e55;border-radius:14px;padding:12px;margin:8px 0}
-label{display:block;font-size:13px;font-weight:700;margin:6px 0 3px;color:#cfe}input[type=text],input[type=number],input:not([type]){width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:2px solid #2b6e55;background:#fff;color:#123}
-input[type=range]{width:100%}.g{display:grid;grid-template-columns:70px 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pz{border-left:6px solid #ffd05a}.eff{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#ffd05a;color:#5a0010;font-weight:800;font-size:14px}.eff.z{background:#888;color:#fff}
-button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:linear-gradient(#ffd95a,#ffb300);color:#7a0a1c;border-bottom:4px solid #b37a00}button.s{background:#2b6e55;color:#fff;border-bottom-color:#184a38}button[disabled]{opacity:.5}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.sum{font-weight:800}.sum.bad{color:#ffb3b3}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid #2b6e55;text-align:left}th{color:#ffd27a}td.n{white-space:nowrap}
-.ok{color:#8dffb0;font-weight:800}.wait{color:#ffd27a;font-weight:800}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;border:2px solid #ffd05a;padding:10px 18px;border-radius:999px;font-weight:800;z-index:9}
-.stat span{display:inline-block;margin:3px 6px 3px 0;padding:4px 10px;border-radius:999px;background:#2b6e55;font-weight:700;font-size:13px}.scroll{overflow-x:auto}
+*{box-sizing:border-box}body{margin:0 auto;font-family:system-ui,"Be Vietnam Pro",sans-serif;background:#4a0810;color:#fff;padding:12px;max-width:1000px}
+h1{margin:0 0 2px;font-size:24px;color:#ffd54a}h2{margin:18px 0 8px;font-size:18px;color:#fff1c2}.mut{opacity:.85;font-size:14px}
+.banner{background:#7a4a00;border:2px solid #ffd54a;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;font-size:14px}
+.box{background:#2e050b;border:2px solid #8a2430;border-radius:14px;padding:12px;margin:8px 0}
+label{display:block;font-size:13px;font-weight:700;margin:6px 0 3px;color:#ffe4b0}
+input,select{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:2px solid #8a2430;background:#fff;color:#3b0a10}input[type=range]{padding:0}input[type=checkbox]{width:auto}
+.g3{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:flex;gap:6px;margin:12px 0 0}.tabs button{border-radius:12px 12px 0 0;border-bottom:0;padding:9px 16px;background:#8a2430;color:#fff}.tabs button.on{background:linear-gradient(#ffd95a,#ffb300);color:#7a0a1c}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:linear-gradient(#ffd95a,#ffb300);color:#7a0a1c;border-bottom:4px solid #b37a00}button.s{background:#8a2430;color:#fff;border-bottom-color:#5a1620}button[disabled]{opacity:.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}.sum{font-weight:800}.sum.bad{color:#ffb3b3}
+.pzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.pz{border:2px solid #8a2430;border-radius:14px;background:#2e050b;padding:12px}
+.dish{position:relative;height:150px;margin:0 auto 8px;display:flex;align-items:flex-end;justify-content:center}
+.dish:before{content:"";position:absolute;left:8%;right:8%;bottom:4px;height:34px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#fff,#c3cad0 70%);box-shadow:0 6px 10px #0008}
+.dish img{position:relative;max-width:70%;max-height:130px;object-fit:contain;margin-bottom:14px;filter:drop-shadow(0 8px 8px #0009)}.dish .em{position:relative;font-size:84px;line-height:1;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:70px 1fr;gap:8px}.eff{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:#ffd54a;color:#5a0010;font-weight:800;font-size:13px}.eff.z{background:#888;color:#fff}
+.imgb{display:flex;gap:6px;margin-top:6px}.imgb label.f{flex:1;margin:0;text-align:center;padding:8px;border-radius:10px;background:#8a2430;cursor:pointer;font-size:13px}.imgb input{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid #8a2430;text-align:left}th{color:#ffd54a;position:sticky;top:0;background:#2e050b}td.n{white-space:nowrap}
+.ok{color:#8dffb0;font-weight:800}.wait{color:#ffd27a;font-weight:800}.hold{color:#ffb3b3;font-weight:800}.stat span{display:inline-block;margin:3px 6px 3px 0;padding:4px 10px;border-radius:999px;background:#8a2430;font-weight:700;font-size:13px}.scroll{overflow:auto;max-height:70vh}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;border:2px solid #ffd54a;padding:10px 18px;border-radius:999px;font-weight:800;z-index:9}.pane[hidden]{display:none}
 </style></head><body>
-<h1>🐯 Hổ Tráo Ly – Quản trị</h1><div class="mut">Chỉnh tỷ lệ ra quà, tồn kho và trao quà cho khách.</div>
-<div id="banner" class="banner" hidden>Chế độ THỬ: chưa nối máy chủ (HTL.API trong config.js đang rỗng). Mọi thay đổi chỉ lưu trên trình duyệt này, khách ở máy khác sẽ không thấy. Xem README để nối Apps Script.</div>
+<h1>🐯 Hổ Tráo Ly – Quản trị</h1><div class="mut">Quà, tỷ lệ, ảnh quà và trao quà cho khách. Dữ liệu nằm trong 3 sheet: Cau_Hinh · Qua · Luot_Choi.</div>
+<div id="banner" class="banner" hidden>Chế độ THỬ: chưa nối máy chủ (HTL.API trong config.js đang rỗng). Mọi thay đổi chỉ lưu trên trình duyệt này. Xem README để nối Apps Script.</div>
 <div class="box"><label>Link game cho khách</label><div class="g3" style="grid-template-columns:1fr auto"><input id="lk" readonly><button class="s" id="cp">Sao chép</button></div></div>
-<h2>Cài đặt chung</h2>
-<div class="box"><label>Tên game</label><input id="ttl" maxlength="60">
-<div class="g3"><div><label>Số lần cọp tráo (6–40)</label><input id="sw" type="number" min="6" max="40"></div><div><label>Yêu cầu số hóa đơn</label><select id="inv" style="width:100%;padding:9px;border-radius:10px;font:inherit"><option value="1">Có (mỗi hóa đơn 1 lượt)</option><option value="0">Không</option></select></div></div></div>
-<h2>5 món quà &amp; tỷ lệ ra quà</h2>
-<div class="mut">Tỷ lệ là trọng số tùy ý (không cần cộng đúng 100). Tồn kho để trống = không giới hạn; = 0 là hết quà, tự động không ra nữa. Kho chỉ trừ khi bấm “Trao quà”.</div>
-<div id="pz"></div>
-<div class="bar"><span class="sum" id="sum"></span><button class="s" id="bal">Cân về 100%</button><button id="save">💾 Lưu cài đặt</button></div>
-<h2>Thống kê &amp; lịch sử chơi</h2><div class="box stat" id="st"></div>
-<div class="bar"><button class="s" id="rf">↻ Làm mới</button><label style="margin:0;display:flex;align-items:center;gap:6px"><input type="checkbox" id="only"> Chỉ xem lượt chưa trao</label></div>
-<div class="scroll"><table><thead><tr><th>#</th><th>Giờ</th><th>Khách</th><th>SĐT</th><th>Hóa đơn</th><th>Quà</th><th></th></tr></thead><tbody id="hs"></tbody></table></div>
+<div class="tabs"><button class="on" data-t="qua">🎁 Quà &amp; ảnh</button><button data-t="luot">📋 Lượt chơi</button><button data-t="cfg">⚙️ Cài đặt</button></div>
+<div id="p-qua" class="pane box"><div class="mut">Tỷ lệ là trọng số tùy ý (không cần cộng đúng 100). Tồn kho trống = không giới hạn; = 0 là hết quà. Kho chỉ trừ khi bấm “Trao quà”. Ảnh quà sẽ hiện thật trên dĩa trong game.</div><div id="pz" class="pzs" style="margin-top:10px"></div>
+<div class="bar"><span class="sum" id="sum"></span><button class="s" id="bal">Cân về 100%</button><button id="save">💾 Lưu quà &amp; ảnh</button></div></div>
+<div id="p-luot" class="pane box" hidden><div class="stat" id="st"></div><div class="bar"><button class="s" id="rf">↻ Làm mới</button><label style="margin:0;display:flex;align-items:center;gap:6px"><input type="checkbox" id="only"> Chỉ xem lượt chưa trao</label></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Giờ</th><th>Khách</th><th>SĐT</th><th>Hóa đơn</th><th>Quà</th><th>Chia sẻ</th><th></th></tr></thead><tbody id="hs"></tbody></table></div></div>
+<div id="p-cfg" class="pane box" hidden><label>Tên game</label><input id="ttl" maxlength="60"><div class="g3"><div><label>Số lần cọp tráo (6–40)</label><input id="sw" type="number" min="6" max="40"></div><div><label>Yêu cầu số hóa đơn</label><select id="inv"><option value="1">Có</option><option value="0">Không</option></select></div></div><div class="bar"><button id="savec">💾 Lưu cài đặt</button></div></div>
 <div id="tt" class="toast" hidden></div>
 <script src="../config.js"></script><script src="../logic.js"></script><script src="../api.js"></script>
 <script>
 (function(){
-var A=window.HTAPI,$=function(i){return document.getElementById(i)},cfg=null,plays=[],pin=sessionStorage.getItem('htl_pin')||'';
+var A=window.HTAPI,$=function(i){return document.getElementById(i)},cfg=null,prizes=[],plays=[],imgs=[null,null,null,null,null],pin=sessionStorage.getItem('htl_pin')||'';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function toast(t){var e=$('tt');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2200)}
+function toast(t){var e=$('tt');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2400)}
 function call(a,d){return A.call(a,Object.assign({pin:pin},d||{})).catch(function(e){if(e.code==='PIN'){var p=prompt('Nhập mã quản trị');if(p!=null){pin=p;sessionStorage.setItem('htl_pin',p);return A.call(a,Object.assign({pin:pin},d||{}))}}throw e})}
 $('banner').hidden=!A.demo;$('lk').value=location.href.replace(/admin\/?(index\.html)?(\?.*)?(#.*)?$/,'');
 $('cp').onclick=function(){$('lk').select();try{navigator.clipboard.writeText($('lk').value)}catch(e){document.execCommand('copy')}toast('Đã sao chép link')};
-function readForm(){
-  var c={title:$('ttl').value.trim()||'HỔ TRÁO LY',swaps:+$('sw').value||16,inv:$('inv').value==='1',prizes:[]};
-  for(var i=0;i<5;i++)c.prizes.push({e:$('e'+i).value.trim(),n:$('n'+i).value.trim(),i:$('i'+i).value.trim(),w:Math.max(0,+$('w'+i).value||0),s:$('s'+i).value.trim()===''?-1:Math.max(0,Math.floor(+$('s'+i).value||0))});
-  return c}
-function eff(){var c=readForm(),ws=c.prizes.map(function(p){return p.s===0?0:p.w}),sum=ws.reduce(function(a,b){return a+b},0),raw=c.prizes.reduce(function(a,p){return a+p.w},0);
-  c.prizes.forEach(function(p,i){var e=$('f'+i),v=sum>0?ws[i]/sum*100:0;e.textContent=(p.s===0?'Hết quà · ':'')+'Tỷ lệ thực tế '+v.toFixed(1)+'%';e.className='eff'+(v===0?' z':'')});
+document.querySelector('.tabs').onclick=function(e){var b=e.target.closest('button[data-t]');if(!b)return;[].forEach.call(this.children,function(x){x.className=x===b?'on':''});['qua','luot','cfg'].forEach(function(k){$('p-'+k).hidden=k!==b.dataset.t})};
+/* thu nhỏ ảnh quà → ảnh nhỏ gọn (<45.000 ký tự) để lưu vào ô sheet */
+function shrink(file){return new Promise(function(ok,bad){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=360,out;for(var tries=0;tries<4;tries++){var k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/webp',.82);if(out.indexOf('image/webp')<0)out=c.toDataURL('image/png');if(out.length<44000)return ok(out);m=Math.round(m*.7)}bad(new Error('Ảnh quá phức tạp, hãy chọn ảnh khác'))};im.onerror=function(){bad(new Error('Không đọc được ảnh'))};im.src=r.result};r.readAsDataURL(file)})}
+function readP(){var o=[];for(var i=0;i<5;i++)o.push({e:$('e'+i).value.trim(),n:$('n'+i).value.trim(),w:Math.max(0,+$('w'+i).value||0),s:$('s'+i).value.trim()===''?-1:Math.max(0,Math.floor(+$('s'+i).value||0))});return o}
+function eff(){var c=readP(),ws=c.map(function(p){return p.s===0?0:p.w}),sum=ws.reduce(function(a,b){return a+b},0),raw=c.reduce(function(a,p){return a+p.w},0);
+  c.forEach(function(p,i){var e=$('f'+i),v=sum>0?ws[i]/sum*100:0;e.textContent=(p.s===0?'Hết quà · ':'')+'Tỷ lệ thực tế '+v.toFixed(1)+'%';e.className='eff'+(v===0?' z':'')});
   var s=$('sum');s.textContent='Tổng trọng số: '+(Math.round(raw*100)/100)+(sum<=0?' – KHÔNG còn quà nào có thể ra!':'');s.className='sum'+(sum<=0?' bad':'')}
+function dish(i){var im=imgs[i]!=null?imgs[i]:prizes[i].i;$('d'+i).innerHTML=im?'<img src="'+esc(im)+'" alt="">':'<div class="em">'+esc($('e'+i).value||'🎁')+'</div>'}
 function build(){
-  var h='';cfg.prizes.forEach(function(p,i){h+='<div class="box pz"><b>Quà '+(i+1)+'</b><div class="g"><div><label>Biểu tượng</label><input id="e'+i+'" maxlength="8" value="'+esc(p.e)+'"></div><div><label>Tên quà</label><input id="n'+i+'" maxlength="40" value="'+esc(p.n)+'"></div></div>'+
-   '<label>Link ảnh quà (không bắt buộc, thay biểu tượng)</label><input id="i'+i+'" placeholder="https://…" value="'+esc(p.i)+'">'+
-   '<div class="g3"><div><label>Tỷ lệ (trọng số)</label><input id="w'+i+'" type="number" min="0" step="0.5" value="'+p.w+'"></div><div><label>Tồn kho (trống = không giới hạn)</label><input id="s'+i+'" type="number" min="0" value="'+(p.s<0?'':p.s)+'"></div></div>'+
-   '<input id="r'+i+'" type="range" min="0" max="100" step="0.5" value="'+Math.min(100,p.w)+'"><span class="eff" id="f'+i+'"></span></div>'});
-  $('pz').innerHTML=h;
-  cfg.prizes.forEach(function(p,i){$('w'+i).oninput=function(){$('r'+i).value=Math.min(100,+this.value||0);eff()};$('r'+i).oninput=function(){$('w'+i).value=this.value;eff()};['s'+i,'n'+i,'e'+i].forEach(function(k){$(k).oninput=eff})});
+  $('pz').innerHTML=prizes.map(function(p,i){return'<div class="pz"><b>Quà '+(i+1)+'</b> <span class="mut">· còn '+(p.left<0?'không giới hạn':p.left)+'</span><div class="dish" id="d'+i+'"></div>'+
+   '<div class="row2"><div><label>Icon</label><input id="e'+i+'" maxlength="8" value="'+esc(p.e)+'"></div><div><label>Tên quà</label><input id="n'+i+'" maxlength="40" value="'+esc(p.n)+'"></div></div>'+
+   '<div class="g3"><div><label>Tỷ lệ (trọng số)</label><input id="w'+i+'" type="number" min="0" step="0.5" value="'+p.w+'"></div><div><label>Tồn kho (trống = ∞)</label><input id="s'+i+'" type="number" min="0" value="'+(p.s<0?'':p.s)+'"></div></div>'+
+   '<input id="r'+i+'" type="range" min="0" max="100" step="0.5" value="'+Math.min(100,p.w)+'"><span class="eff" id="f'+i+'"></span>'+
+   '<div class="imgb"><label class="f">📷 Chọn ảnh quà<input type="file" accept="image/*" id="u'+i+'"></label><button class="s" type="button" id="x'+i+'">Xóa ảnh</button></div></div>'}).join('');
+  prizes.forEach(function(p,i){dish(i);
+    $('w'+i).oninput=function(){$('r'+i).value=Math.min(100,+this.value||0);eff()};$('r'+i).oninput=function(){$('w'+i).value=this.value;eff()};['s'+i,'n'+i].forEach(function(k){$(k).oninput=eff});$('e'+i).oninput=function(){dish(i);eff()};
+    $('u'+i).onchange=function(){var f=this.files[0];if(!f)return;shrink(f).then(function(d){imgs[i]=d;dish(i);toast('Đã chọn ảnh, bấm Lưu để áp dụng')},function(e){toast(e.message)})};
+    $('x'+i).onclick=function(){imgs[i]='';dish(i);toast('Đã xóa ảnh, bấm Lưu để áp dụng')}});
   $('ttl').value=cfg.title;$('sw').value=cfg.swaps;$('inv').value=cfg.inv?'1':'0';eff()}
 function hist(){
-  var cnt=cfg.prizes.map(function(){return{a:0,g:0}});plays.forEach(function(r){if(cnt[r.p]){cnt[r.p].a++;if(r.st==='Đã trao')cnt[r.p].g++}});
-  $('st').innerHTML='<span>Tổng lượt: '+plays.length+'</span>'+cfg.prizes.map(function(p,i){return'<span>'+esc(p.e)+' '+esc(p.n)+': '+cnt[i].a+' (đã trao '+cnt[i].g+')</span>'}).join('');
-  var only=$('only').checked,h='';plays.forEach(function(r){if(only&&r.st==='Đã trao')return;var d=new Date(r.t);
-   h+='<tr><td>'+esc(r.id)+'</td><td class="n">'+d.toLocaleString('vi-VN')+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.inv)+'</td><td><b>'+esc(r.pn)+'</b></td><td>'+(r.st==='Đã trao'?'<span class="ok">✔ Đã trao</span>':'<button data-id="'+esc(r.id)+'">Trao quà</button>')+'</td></tr>'});
-  $('hs').innerHTML=h||'<tr><td colspan="7" class="mut">Chưa có lượt chơi.</td></tr>'}
-function load(){return call('adm').then(function(d){cfg=d.cfg;plays=d.plays;build();hist()}).catch(function(e){toast(e.message)})}
-$('save').onclick=function(){var c=readForm();this.disabled=true;var b=this;call('save',{cfg:c}).then(function(){toast('Đã lưu');return load()}).catch(function(e){toast(e.message)}).then(function(){b.disabled=false})};
-$('bal').onclick=function(){var c=readForm(),t=c.prizes.reduce(function(a,p){return a+p.w},0);if(t<=0){toast('Hãy nhập tỷ lệ trước');return}c.prizes.forEach(function(p,i){$('w'+i).value=Math.round(p.w/t*1000)/10;$('r'+i).value=$('w'+i).value});eff()};
+  var cnt=prizes.map(function(){return{a:0,g:0}});plays.forEach(function(r){if(cnt[r.p]&&r.st!=='Chờ hóa đơn'){cnt[r.p].a++;if(r.st==='Đã trao')cnt[r.p].g++}});
+  $('st').innerHTML='<span>Tổng lượt: '+plays.length+'</span>'+prizes.map(function(p,i){return'<span>'+esc(p.e)+' '+esc(p.n)+': '+cnt[i].a+' (đã trao '+cnt[i].g+')</span>'}).join('');
+  var only=$('only').checked,h='';plays.forEach(function(r){if(only&&r.st==='Đã trao')return;var d=new Date(r.t),pz=prizes[r.p]||{};
+   h+='<tr><td>'+esc(r.id)+'</td><td class="n">'+d.toLocaleString('vi-VN')+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.inv)+'</td><td><b>'+esc(r.pn)+'</b></td><td>'+esc(r.share)+'</td><td class="n">'+(r.st==='Đã trao'?'<span class="ok">✔ Đã trao</span>':r.st==='Chờ hóa đơn'?'<span class="hold">chưa nhập hóa đơn</span>':'<button data-id="'+esc(r.id)+'">Trao quà</button>')+'</td></tr>'});
+  $('hs').innerHTML=h||'<tr><td colspan="8" class="mut">Chưa có lượt chơi.</td></tr>'}
+function load(){return call('adm').then(function(d){cfg=d.cfg;prizes=d.prizes;plays=d.plays;imgs=[null,null,null,null,null];build();hist()}).catch(function(e){toast(e.message)})}
+$('save').onclick=function(){var b=this;b.disabled=true;call('save',{prizes:readP(),imgs:imgs}).then(function(){toast('Đã lưu quà & ảnh');return load()}).catch(function(e){toast(e.message)}).then(function(){b.disabled=false})};
+$('savec').onclick=function(){var b=this;b.disabled=true;call('save',{cfg:{title:$('ttl').value.trim()||'HỔ TRÁO LY',swaps:+$('sw').value||18,inv:$('inv').value==='1',min:0}}).then(function(){toast('Đã lưu cài đặt');return load()}).catch(function(e){toast(e.message)}).then(function(){b.disabled=false})};
+$('bal').onclick=function(){var c=readP(),t=c.reduce(function(a,p){return a+p.w},0);if(t<=0){toast('Hãy nhập tỷ lệ trước');return}c.forEach(function(p,i){$('w'+i).value=Math.round(p.w/t*1000)/10;$('r'+i).value=$('w'+i).value});eff()};
 $('rf').onclick=load;$('only').onchange=hist;
 $('hs').onclick=function(ev){var b=ev.target.closest('button[data-id]');if(!b)return;if(!confirm('Xác nhận ĐÃ trao quà cho lượt #'+b.dataset.id+'?'))return;b.disabled=true;call('give',{id:b.dataset.id}).then(function(){toast('Đã trao quà');return load()}).catch(function(e){toast(e.message);b.disabled=false})};
 load();

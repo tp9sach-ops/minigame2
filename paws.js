@@ -1,69 +1,47 @@
-/* TAY HỔ: hai tay vươn từ vai cọp tới núm nắp, đậy nắp rồi cầm nắp tráo. shuffle.js nối vào game.js. */
+/* TAY HỔ: hai tay thật của cọp đưa tới núm nắp, đậy nắp rồi cầm nắp tráo. shuffle.js nối vào game.js. */
 (function () {
   var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .62;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  /* lông cùng màu cọp: vàng kem, vằn nâu mảnh */
-  function fur() {
-    var c = document.createElement('canvas'); c.width = 256; c.height = 64;
-    var x = c.getContext('2d'); x.fillStyle = '#f4d25c'; x.fillRect(0, 0, 256, 64);
-    x.fillStyle = '#8a5a1e'; [70, 120, 170].forEach(function (u) { x.fillRect(u, 0, 9, 64); });
-    return new TH.CanvasTexture(c);
+  /* TAY THẬT CỦA CỌP: chỉ XOAY xương bắp tay + cẳng tay (IK 2 khớp). Không scale, không vẽ tay giả,
+     nên chiều dài và độ dày mọi bộ phận giữ nguyên 100%. Với không tới thì cả thân cọp dịch lại gần. */
+  var PAW = .035 * 3; /* tâm bàn tay cách cổ tay (đơn vị xương) */
+  var w = 0, ax = 0, ay = 0, az = 0, base = null;
+  function mk(side, bone) { return { side: side, n: bone, pos: new TH.Vector3(), from: new TH.Vector3(), slot: null }; }
+  function bones(p) {
+    var tg = G.tiger(), R = window.TigerRig; if (!tg || !R || !tg.bones) return null;
+    return { up: tg.bones[R.IDX['upperarm.' + p.n]], fo: tg.bones[R.IDX['forearm.' + p.n]], ha: tg.bones[R.IDX['hand.' + p.n]] };
   }
-  function mk() {
-    var g = new TH.Group(), map = fur();
-    var skin = new TH.MeshStandardMaterial({ map: map, roughness: .8, emissive: 0x3a2e08 });
-    var plain = new TH.MeshStandardMaterial({ color: 0xf4d25c, roughness: .8, emissive: 0x3a2e08 });
-    var cream = new TH.MeshStandardMaterial({ color: 0xfff3dc, roughness: .9, emissive: 0x2a2418 });
-    function add(geo, mat) { var m = new TH.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; }
-    var p = { g: g, skin: skin, up: add(new TH.CylinderGeometry(1, 1, 2, 16, 1), skin), fo: add(new TH.CylinderGeometry(1, 1, 2, 16, 1), skin), el: add(new TH.SphereGeometry(.25, 16, 12), plain), root: add(new TH.SphereGeometry(.27, 18, 12), plain),
-      hand: new TH.Group(), pos: new TH.Vector3(), from: new TH.Vector3(), slot: null, side: 1 };
-    var palm = new TH.Mesh(new TH.SphereGeometry(.42, 22, 16), plain); palm.scale.set(1, .62, 1.05); p.hand.add(palm);
-    for (var i = 0; i < 4; i++) {
-      var toe = new TH.Mesh(new TH.SphereGeometry(.14, 12, 10), cream);
-      toe.position.set((i - 1.5) * .2, -.07, .36 - Math.abs(i - 1.5) * .06); p.hand.add(toe);
-    }
-    g.add(p.hand); g.visible = false; G.S.add(g); return p;
+  function wp(o) { return o.getWorldPosition(new TH.Vector3()); }
+  function tip(p, b) { return b.ha.localToWorld(new TH.Vector3(p.n === 'L' ? PAW : -PAW, 0, 0)); }
+  /* xoay 1 xương sao cho hướng from → hướng to (tính trong hệ thế giới) */
+  function aim(bone, from, to) {
+    var d = new TH.Quaternion().setFromUnitVectors(from.normalize(), to.normalize());
+    var q = bone.getWorldQuaternion(new TH.Quaternion()), pq = bone.parent.getWorldQuaternion(new TH.Quaternion());
+    bone.quaternion.copy(pq.invert().multiply(d.multiply(q))); bone.updateMatrixWorld(true);
   }
-  function shoulder(p) {
-    var v = new TH.Vector3(), tg = G.tiger(), R = window.TigerRig;
-    if (tg && R) {
-      var a = tg.bones[R.IDX['upperarm.L']], b = tg.bones[R.IDX['upperarm.R']], va = new TH.Vector3(), vb = new TH.Vector3();
-      a.getWorldPosition(va); b.getWorldPosition(vb);
-      return (va.x < vb.x) === (p.side < 0) ? va : vb;
-    }
-    var back = Math.min.apply(null, G.slots.map(function (s) { return s.g.position.z; }));
-    return v.set(p.side * .8, 1.2, back - 1.6);
-  }
-  function arms(hide) {
-    var tg = G.tiger(), R = window.TigerRig;
-    if (!tg || !R) return;
-    ['upperarm.L', 'upperarm.R'].forEach(function (n) { var k = hide ? .001 : 1; tg.bones[R.IDX[n]].scale.set(k, k, k); });
+  function solve(p) {
+    var b = bones(p); if (!b) return;
+    var u0 = b.up.quaternion.clone(), f0 = b.fo.quaternion.clone(), h0 = b.ha.quaternion.clone();
+    b.ha.quaternion.identity(); b.up.updateMatrixWorld(true);
+    var S = wp(b.up), E = wp(b.fo), C = tip(p, b), l1 = S.distanceTo(E), l2 = E.distanceTo(C);
+    var d = p.pos.clone().sub(S), L = Math.max(Math.abs(l1 - l2) + .01, Math.min(d.length(), l1 + l2 - .005)), dir = d.normalize();
+    var T = S.clone().addScaledVector(dir, L), a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    var pole = new TH.Vector3(p.side, -.35, -.2); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+    var el = S.clone().addScaledVector(dir, a).addScaledVector(pole, h);
+    aim(b.up, E.sub(S), el.clone().sub(S));
+    var E2 = wp(b.fo); aim(b.fo, tip(p, b).sub(E2), T.sub(E2));
+    /* trộn mượt với dáng đang diễn của cọp */
+    b.up.quaternion.copy(u0.slerp(b.up.quaternion, w)); b.fo.quaternion.copy(f0.slerp(b.fo.quaternion, w)); b.ha.quaternion.copy(h0.slerp(b.ha.quaternion, w));
+    b.up.updateMatrixWorld(true);
   }
   function goal(p) {
-    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .22, s.g.position.z); }
-    var h = shoulder(p); return new TH.Vector3(h.x + p.side * .5, h.y - .6, h.z + 1);
-  }
-  /* Tay 2 đoạn (cánh tay trên + cẳng tay) có ĐỘ DÀI CỐ ĐỊNH đúng tỷ lệ xương cọp, độ dày cố định.
-     Bàn tay chỉ với tới trong tầm tay; xa hơn thì thân cọp dịch theo (body()), tay KHÔNG dãn ra. */
-  var UP = .6, FO = .5, RU = .27, RF = .23;
-  function seg(m, a, b, r) {
-    var d = new TH.Vector3().subVectors(b, a), len = d.length() || .001;
-    m.position.copy(a).add(b).multiplyScalar(.5); m.scale.set(r, len / 2, r);
-    m.quaternion.setFromUnitVectors(new TH.Vector3(0, 1, 0), d.divideScalar(len));
-  }
-  function draw(p) {
-    var h = shoulder(p), t = p.pos.clone(), d = new TH.Vector3().subVectors(t, h), L = d.length(), max = UP + FO - .02;
-    if (L > max) { d.multiplyScalar(max / L); t.copy(h).add(d); L = max; }
-    var dir = d.clone().normalize(), a = (UP * UP - FO * FO + L * L) / (2 * Math.max(L, .05)), hh = Math.sqrt(Math.max(0, UP * UP - a * a));
-    var pole = new TH.Vector3(p.side * .8, -.5, .25); pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
-    var el = h.clone().add(dir.clone().multiplyScalar(a)).add(pole.multiplyScalar(hh));
-    seg(p.up, h, el, RU); seg(p.fo, el, t, RF);
-    p.el.position.copy(el); p.root.position.copy(h); p.hand.position.copy(t);
+    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .14, s.g.position.z); }
+    var b = bones(p), h = b ? wp(b.up) : new TH.Vector3(p.side, 1.6, -1.8); return h.add(new TH.Vector3(p.side * .35, -.55, .65));
   }
   function show() {
     if (on) return;
-    on = true; arms(true);
-    paws.forEach(function (p) { p.slot = null; p.pos.copy(goal(p)); p.from.copy(p.pos); p.g.visible = true; });
+    on = true;
+    paws.forEach(function (p) { p.slot = null; var b = bones(p); if (b) { b.up.updateMatrixWorld(true); p.pos.copy(tip(p, b)); } p.from.copy(p.pos); });
   }
   function move(list, sec) {
     show();
@@ -75,24 +53,30 @@
     if (done) done();
     return new Promise(function (r) { done = r; });
   }
-  var bx = 0, bt = 0, base = null;
+  /* thân cọp đi theo hai nắp đang cầm: chỉ tịnh tiến, không co giãn */
   function body(dt) {
     var tg = G.tiger(); if (!tg) return;
     if (!base) base = tg.g.position.clone();
-    var tx = 0, tl = 0;
-    if (on) { var xs = paws.filter(function (p) { return p.slot; }).map(function (p) { return p.slot.g.position.x; }); if (xs.length) { tx = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length; tx = Math.max(-2.2, Math.min(2.2, tx)); tl = 1; } }
-    var k = Math.min(1, dt * 9); bx += (tx - bx) * k; bt += (tl - bt) * Math.min(1, dt * 6);
-    tg.g.position.set(base.x + bx, base.y - .7 * bt, base.z + .3 * bt);
-    tg.g.rotation.x = .1 * bt;
+    var tx = 0, ty = 0, tz = 0, act = on ? paws.filter(function (p) { return p.slot; }) : [];
+    if (act.length) {
+      act.forEach(function (p) { var g = goal(p); tx += g.x / act.length; ty += g.y / act.length; tz += p.slot.g.position.z / act.length; });
+      tx = Math.max(-2.2, Math.min(2.2, tx - (act.length === 1 ? act[0].side * .8 : 0)));
+      ty = Math.max(-.85, Math.min(.25, ty + .35 - 1.78 - (base.y + 1.4)));
+      tz = Math.max(-.25, Math.min(.45, tz - .72 - base.z));
+    }
+    var k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
+    tg.g.position.set(base.x + ax, base.y + ay, base.z + az);
+    tg.g.updateMatrixWorld(true);
   }
   window.HTPaw = {
-    init: function (o) { G = o; TH = o.TH; paws = [mk(), mk()]; paws[0].side = -1; },
+    init: function (o) { G = o; TH = o.TH; paws = [mk(-1, 'R'), mk(1, 'L')]; },
     frame: function (dt) {
       body(dt);
-      if (!on) return;
+      w += ((on ? 1 : 0) - w) * Math.min(1, dt * 11);
+      if (!on && w < .02) return;
       mv += dt;
       var u = Math.min(1, mv / MT), e = u * u * (3 - 2 * u);
-      paws.forEach(function (p) { p.pos.lerpVectors(p.from, goal(p), e); draw(p); });
+      paws.forEach(function (p) { if (on) p.pos.lerpVectors(p.from, goal(p), e); solve(p); });
       if (u >= 1 && done) { var r = done; done = null; r(); }
     },
     /* đậy nắp: từng cặp, tay nắm núm nắp đang mở rồi ấn xuống */
@@ -111,7 +95,7 @@
       paws.forEach(function (p) { p.slot = null; p.from.copy(p.pos); });
       mv = 0; MT = .28;
       await wait(340);
-      on = false; arms(false); paws.forEach(function (p) { p.g.visible = false; });
+      on = false;
     },
     /* chậm -> nhanh, rồi thêm một tràng tráo cực nhanh ở cuối */
     plan: function (LG, n) {

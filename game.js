@@ -21,7 +21,7 @@
   /* ---------- nhạc ---------- */
   var muted = false;
   function mkAudio(rel, vol) { var a = new Audio(), i = 0; a.loop = true; a.volume = vol; a.preload = 'auto'; function set() { a.src = C.ROOTS[i] + rel; } a.onerror = function () { if (++i < C.ROOTS.length) set(); }; set(); return a; }
-  var bgm = mkAudio('nhac-nen.mp3', .35), race = mkAudio('alex-morgan-car-car-music-545487.mp3', .6);
+  var bgm = mkAudio('nhac-tet-2.mp3', .5), race = mkAudio('nhac-tet-1.mp3', .7); /* chờ = Về Quê Đón Tết · lúc cọp tráo = Nghe Là Thấy Tết */
   function play(a) { try { var p = a.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
   var AC = null;
   function tone(f, d, type, vol, when) {
@@ -62,9 +62,11 @@
   function prizeTex(p) {
     var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'), t = new TH.CanvasTexture(c);
     function paint(img) {
-      x.clearRect(0, 0, 256, 256); rr(x, 10, 10, 236, 236, 34); x.fillStyle = '#fffaf0'; x.fill(); x.lineWidth = 8; x.strokeStyle = '#ffb300'; x.stroke();
-      if (img && img.naturalWidth) { var s = Math.min(184 / img.naturalWidth, 140 / img.naturalHeight); x.drawImage(img, 128 - img.naturalWidth * s / 2, 94 - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s); }
-      else { x.font = '104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(p.e || '🎁', 128, 96); }
+      x.clearRect(0, 0, 256, 256);
+      if (img && img.naturalWidth) { var s = Math.min(236 / img.naturalWidth, 176 / img.naturalHeight); x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 14; x.shadowOffsetY = 8; x.drawImage(img, 128 - img.naturalWidth * s / 2, 98 - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s); x.restore();
+        x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 6; rr(x, 22, 196, 212, 48, 24); x.fillStyle = '#ffd54a'; x.fill(); x.restore(); x.fillStyle = '#7a0a1c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 26px "Be Vietnam Pro",system-ui,sans-serif'; x.fillText(String(p.n || '').slice(0, 18), 128, 221); t.needsUpdate = true; return; }
+      rr(x, 10, 10, 236, 236, 34); x.fillStyle = '#fffaf0'; x.fill(); x.lineWidth = 8; x.strokeStyle = '#ffb300'; x.stroke();
+      { x.font = '104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000'; x.fillText(p.e || '🎁', 128, 96); }
       x.fillStyle = '#7a0a1c'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 28px "Be Vietnam Pro",system-ui,sans-serif';
       var w = String(p.n || '').split(/\s+/), l1 = '', l2 = '', i; for (i = 0; i < w.length; i++) { if (x.measureText((l1 + ' ' + w[i]).trim()).width < 205 && !l2) l1 = (l1 + ' ' + w[i]).trim(); else l2 = (l2 + ' ' + w[i]).trim(); }
       if (l2) { x.fillText(l1, 128, 188); x.fillText(l2, 128, 222); } else x.fillText(l1, 128, 205);
@@ -154,10 +156,10 @@
   }
 
   /* ---------- luồng chơi ---------- */
-  var cfg = JSON.parse(JSON.stringify(API.DEF)), cfgOk = false, chosenSlot = null, pickRes = null, busy = false;
+  var cfg = { title: API.DEFC.title, swaps: API.DEFC.swaps, inv: true, prizes: API.DEFP.map(function (p) { return { n: p.n, e: p.e, i: '' }; }) }, cfgOk = false, chosenSlot = null, pickRes = null, busy = false;
   function msg(t, big) { var m = $('msg'); if (!t) { m.hidden = true; return; } m.hidden = false; m.textContent = t; m.className = 'msg' + (big ? ' big' : ''); }
   function setPrizes(pz) { slots.forEach(function (s, i) { var o = s.sprite; s.g.remove(o); o.material.map.dispose(); s.sprite = mkSprite(pz[i]); s.prizeIdx = i; s.g.add(s.sprite); s.dim = 1; }); }
-  function loadCfg() { return API.call('cfg').then(function (c) { cfg = c; cfgOk = true; $('ttl').textContent = c.title || 'HỔ TRÁO LY'; document.title = (c.title || 'Hổ Tráo Ly') + ' – 9 Sạch'; $('iv').hidden = !c.inv; setPrizes(c.prizes); }, function () { cfgOk = false; }); }
+  function loadCfg() { return API.call('cfg').then(function (c) { cfg = c; cfgOk = true; $('ttl').textContent = c.title || 'HỔ TRÁO LY'; document.title = (c.title || 'Hổ Tráo Ly') + ' – 9 Sạch'; setPrizes(c.prizes); }, function () { cfgOk = false; }); }
   function liftAll(v, only) { slots.forEach(function (s, i) { if (only && !only(s)) return; setTimeout(function () { s.lt = v; }, i * 90); }); return sleep(900 + 4 * 90); }
   function swapPair(a, b, dur) {
     var A = slotAt(a), B = slotAt(b), pa = POS[a].clone(), pb = POS[b].clone(), dx = pb.x - pa.x, dz = pb.z - pa.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L, nz = dx / L, h = Math.min(1.3, .5 + L * .2);
@@ -166,7 +168,7 @@
       A.g.position.set(pa.x + dx * e + nx * h * sn, .25 * sn, pa.z + dz * e + nz * h * sn); B.g.position.set(pb.x - dx * e - nx * h * sn, .25 * sn, pb.z - dz * e - nz * h * sn);
     }).then(function () { A.idx = b; B.idx = a; A.g.position.copy(POS[A.idx]); B.g.position.copy(POS[B.idx]); });
   }
-  async function run(info, name) {
+  async function run(info) {
     phase = 'show'; setPrizes(cfg.prizes); document.querySelector('.top').style.opacity = 1;
     msg('Cọp mở nắp – ghi nhớ quà thật kỹ!'); setTiger({ cheer: .85, wave: 0, k: 0 }); hop = true; await liftAll(1); chime();
     await sleep(2800); msg('Cọp đậy nắp lại…'); setTiger({ cheer: 0 }); hop = false; await liftAll(0); await sleep(350);
@@ -187,8 +189,8 @@
     slots.forEach(function (s) { if (s !== chosen) s.dim = .55; });
     setTiger({ wave: 0, cheer: 1 }); hop = true; chosen.lt = 1; tone(392, .12, 'square', .05); await sleep(450); chime();
     var wp = new TH.Vector3(); chosen.g.getWorldPosition(wp); wp.y += 1.2; burst(wp); await sleep(900); burst(wp.clone().add(new TH.Vector3(0, .6, 0)));
-    await sleep(500); liftAll(1, function (s) { return s !== chosen; }); await sleep(1500);
-    var pz = cfg.prizes[info.p]; $('rn').textContent = name; $('rp').textContent = pz.n; $('re').textContent = pz.e || '🎁'; $('rc').textContent = 'Mã lượt chơi #' + info.id; $('rs').hidden = false; msg('');
+    await sleep(500); liftAll(1, function (s) { return s !== chosen; }); await sleep(1500); window.HTFlow.snap(); await sleep(200);
+    msg(''); window.HTFlow.show(info, cfg);
   }
   function pointer(e, click) {
     if (phase !== 'pick') return; var v = new TH.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), rc = new TH.Raycaster(); rc.setFromCamera(v, cam);
@@ -202,24 +204,20 @@
   var go = $('go'), er = $('er');
   function enter() {
     var g = $('gate'); if (g.classList.contains('out')) return; g.classList.add('out'); setTimeout(function () { g.remove(); }, 400); play(bgm); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); } catch (e) {}
-    $('panel').hidden = false; msg('Điền thông tin rồi bấm BẮT ĐẦU nhé!');
+    $('panel').hidden = false; msg('Bấm BẮT ĐẦU – cọp mở nắp cho bạn xem quà!');
   }
   $('gate').addEventListener('click', enter); $('gate').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') enter(); });
   $('mute').addEventListener('click', function () { muted = !muted; bgm.muted = race.muted = muted; $('mute').textContent = muted ? '🔇' : '🔊'; });
   go.disabled = true; go.textContent = 'Đang tải cọp…';
   Promise.all([tigerP, loadCfg()]).then(function (r) {
+    window.HTFlow.ready(function () { return cfg; });
     if (r[0]) { try { tg = window.TR.make(TH); tg.g.rotation.y = -Math.PI / 2; tg.g.position.set(0, -1.4, TZ); S.add(tg.g); } catch (e) { console.warn(e); tg = null; fallbackTiger(); } } else fallbackTiger();
     go.disabled = false; go.textContent = '🐯 BẮT ĐẦU CHƠI'; setPrizes(cfg.prizes); applyLayout();
   });
   go.addEventListener('click', async function () {
-    if (busy) return; er.textContent = '';
-    var name = $('nm').value.trim(), phn = $('ph').value.replace(/\D/g, ''), iv = $('iv').value.trim();
-    if (name.length < 2) { er.textContent = 'Vui lòng nhập họ tên'; return; }
-    if (!(/^\d{9,11}$/.test(phn) || phn === '999')) { er.textContent = 'Số điện thoại chưa đúng (không có SĐT thì nhập 999)'; return; }
-    if (cfg.inv && !iv) { er.textContent = 'Vui lòng nhập số hóa đơn'; return; }
-    busy = true; go.disabled = true;
-    try { if (!cfgOk) await loadCfg(); var info = await API.call('play', { name: name, phone: phn, inv: iv }); } catch (e) { er.textContent = e.message; busy = false; go.disabled = false; return; }
-    $('panel').hidden = true; run(info, name);
+    if (busy) return; er.textContent = ''; busy = true; go.disabled = true;
+    try { if (!cfgOk) await loadCfg(); var info = await API.call('play', {}); } catch (e) { er.textContent = e.message; busy = false; go.disabled = false; return; }
+    $('panel').hidden = true; msg(''); window.HTFlow.begin(info); run(info);
   });
   snow(); requestAnimationFrame(frame);
 })();

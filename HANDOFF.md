@@ -1,21 +1,27 @@
-# HANDOFF – Hổ Tráo Ly (minigame2) – chương trình TẾT
+# HANDOFF – Hổ Tráo Ly (minigame2) – chương trình TẾT · cập nhật 14/12/2026
 
 ## Bối cảnh
-Mini game thứ 2 của 9 Sạch, làm theo game Đua Cọp (repo `tp9sach-ops/luutru`). **TUYỆT ĐỐI không sửa luutru**, chỉ đọc. Mọi cập nhật nằm ở repo `tp9sach-ops/minigame2`. Đây là chương trình TẾT (không phải Giáng Sinh).
+Mini game thứ 2 của 9 Sạch, làm theo game Đua Cọp (repo `tp9sach-ops/luutru`). **TUYỆT ĐỐI không sửa luutru**, chỉ đọc. Mọi cập nhật nằm ở `tp9sach-ops/minigame2`, nhánh main. Đây là chương trình TẾT.
 
-## Đã làm
-- Phiên 1: toàn bộ game (cọp 3D rig từ luutru/tiger sau bàn, 5 nắp inox + dĩa, mở nắp cho xem quà → đậy → tráo chậm→nhanh → khách chọn nắp → cọp mở, pháo giấy, popup quà), `logic.js` + tests, `api.js` (chế độ thử), `Code.gs`, `admin/index.html`.
-- Phiên 2: giao diện TẾT bằng lớp ghi đè, KHÔNG viết lại game.js: `tet.css` (nền đỏ-vàng, đèn lồng), `tet.js` (sàn 3D đỏ sẫm bằng cách bọc THREE.MeshStandardMaterial, hoa mai/lì xì rơi thay tuyết), `index.html` (chữ Tết, lời chúc). `tet.js` phải nạp TRƯỚC `game.js`.
+## Yêu cầu cố định của Gp
+- Giữ đúng tỷ lệ cơ thể cọp: KHÔNG kéo dài/co giãn tay hay bất kỳ bộ phận nào. Chỉ xoay xương và dịch cả thân.
+- Vào trang thấy ngay nút BẮT ĐẦU. Cọp đội mũ thần tài (không băng đỏ), nền mai đào Tết.
+- Cọp đậy nắp và tráo như thật, cuối tráo cực nhanh. Trúng quà mới nhập số hóa đơn và chia sẻ (giống Đua Cọp).
+- Ảnh quà thật hiện trên dĩa. Trang quản trị có các sheet giống admin vòng quay.
+- Sau mỗi phiên gửi prompt bàn giao chi tiết.
 
-## Lưu ý kỹ thuật
-- Không chép được `tiger/`, nhạc, logo vào repo: token GitHub không có quyền ghi `.github/workflows` (lỗi 403). Game vẫn chạy vì `HTL.ROOTS` lấy tài nguyên từ GitHub Pages của luutru (`https://tp9sach-ops.github.io/luutru/`). Muốn tự chứa: chép tay thư mục `tiger/`, `logo-data.js`, 2 file mp3 từ luutru vào gốc minigame2.
-- Cần bật GitHub Pages cho minigame2 (Settings → Pages → main, root).
-- Chưa nối Apps Script (`HTL.API` rỗng = chế độ thử, dữ liệu chỉ lưu trên trình duyệt).
+## File
+- `game.js` cảnh 3D + luồng chơi. `shuffle.js` nạp game.js rồi vá bằng tìm-và-thay lúc chạy (bố cục nắp, camera, tráo); hụt 1 chỗ vá thì chạy game gốc.
+- `paws.js` IK trên xương tay thật (upperarm/forearm), thân cọp chỉ tịnh tiến. `tet3d.js` mũ, cây, đèn lồng, sàn, phông. `tet.js`, `tet.css`, `start.js`.
+- `flow.js` hóa đơn → ảnh khoe quà → chia sẻ. `api.js` (chế độ thử localStorage), `Code.gs` (sheet Cau_Hinh · Qua · Luot_Choi), `admin/index.html`.
+- Sửa file JS/CSS thì tăng `?v=` trong index.html (riêng game.js: biến SRC trong shuffle.js).
+- Test: `node tests/logic.test.js && node tests/api.test.js`.
 
-## Chưa làm / cần kiểm tra
-- Chưa thử trên trình duyệt thật: hình dáng nắp, vị trí cọp sau bàn, hướng nhìn, độ sáng, màu sàn Tết.
-- Tên quà mặc định (Ly nhựa, Gấu bông, Móc khóa, Sữa chua, Bánh ổ size 12) lấy từ game Giáng Sinh; đổi theo quà Tết trong trang admin.
+## Đã kiểm tra (Chromium giả lập, 390x800, 375x600, 1100x620)
+Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo → chọn → hóa đơn → ảnh chia sẻ. Độ dài xương tay không đổi, scale mọi xương = 1.
 
-## Quy ước làm việc
-- Sửa code theo kiểu tìm-và-thay (patch), không viết lại cả file.
-- Sau mỗi phiên luôn gửi prompt bàn giao chi tiết cho phiên sau.
+## Còn lại
+- Chưa thử trên iPhone thật/Zalo, chưa nghe thử nhạc.
+- `config.js` HTL.API còn rỗng (chế độ thử): cần dán Code.gs vào Google Sheet, triển khai web app, dán link /exec.
+- Chưa có ảnh quà thật: tải lên ở trang admin. Tên quà còn lấy từ game Giáng Sinh.
+- Tài nguyên cọp lấy từ GitHub Pages của luutru (HTL.ROOTS).
