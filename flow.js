@@ -11,7 +11,7 @@
   function wSet(o) { try { localStorage.setItem(WK, JSON.stringify(o)); } catch (e) {} }
   function wClear() { try { localStorage.removeItem(WK); } catch (e) {} }
   function prizeImg(p) { return p && p.i ? "<img class='gimg' src='" + esc(p.i) + "' alt=''>" : "<div class='big'>" + esc((p && p.e) || '🎁') + "</div>"; }
-  function caption(pn) { return '🐯🎁 Mình vừa chơi Hổ Tráo Ly – Xuân Tết 9 Sạch và rinh được ' + pn + ' luôn nè! 🧧🎉\nCọp tráo nắp nhanh hoa cả mắt mà mình vẫn chọn trúng, may mắn đầu xuân quá đi! 🔥\n👉 Ai có hóa đơn mua sắm tại 9 Sạch là được chơi, mọi người thử vận may như mình nha! 😍\n' + HASH; }
+  function caption(pn) { return '🐯🎁 Mình vừa chơi Hổ Tráo Ly – Xuân Tết 9 Sạch và rinh được ' + pn + ' luôn nè! 🎉🌼\nCọp tráo nắp nhanh hoa cả mắt mà mình vẫn chọn trúng, may mắn đầu xuân quá đi! 🔥\n👉 Ai có hóa đơn mua sắm tại 9 Sạch là được chơi, mọi người thử vận may như mình nha! 😍\n' + HASH; }
 
   /* chụp cảnh 3D ngay sau khi vẽ xong khung hình (canvas WebGL không giữ buffer) */
   window.HTSnap = function () {
@@ -32,7 +32,7 @@
       if (gi) { var s = Math.min(560 / gi.width, 330 / gi.height); x.save(); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 26; x.shadowOffsetY = 12; x.drawImage(gi, W / 2 - gi.width * s / 2, TOP + 100, gi.width * s, gi.height * s); x.restore(); }
       else { x.font = '230px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillStyle = '#fff'; x.fillText(pz.e || '🎁', W / 2, TOP + 250); }
       rrect(x, 90, TOP + 460, W - 180, 96, 48); x.fillStyle = '#ffd54a'; x.fill(); x.fillStyle = '#7a0a1c'; fit(x, pz.n, 54, W - 260, '900'); x.fillText(pz.n, W / 2, TOP + 510);
-      x.fillStyle = '#fff1c2'; x.font = '700 34px "Be Vietnam Pro",sans-serif'; x.fillText('Hổ Tráo Ly · Xuân Tết 9 Sạch 🧧', W / 2, TOP + 596);
+      x.fillStyle = '#fff1c2'; x.font = '700 34px "Be Vietnam Pro",sans-serif'; x.fillText('Hổ Tráo Ly · Xuân Tết 9 Sạch 🌼', W / 2, TOP + 596);
       x.fillStyle = '#ffd54a'; x.font = '600 28px "Be Vietnam Pro",sans-serif'; x.fillText('#9sach #banhsaurieng9sach #hotraoly #xuantet9sach', W / 2, H - 28);
       return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, 'image/jpeg', .9); });
     });
@@ -47,7 +47,7 @@
   }
   function step2() {
     var info = cur.info, pz = cur.pz, b = box(), url = null;
-    b.innerHTML = "<div class='big'>🧧</div><h2>Đã ghi nhận hóa đơn!</h2><h1>" + esc(pz.n) + "</h1><img id='cim' class='cim' alt='' hidden><p id='cms'>Đang tạo ảnh chia sẻ…</p><div id='cac' hidden><button id='sh' class='btn' type='button'>📣 CHIA SẺ LÊN FACEBOOK</button><button id='dl' class='btn alt' type='button'>💾 Lưu ảnh về máy</button><textarea id='ct' rows='5' readonly></textarea><button id='cp' class='btn alt' type='button'>📋 Sao chép nội dung bài đăng</button></div><details><summary>Không dùng Facebook? Nhập tên + SĐT</summary><input id='cn' placeholder='Họ tên' autocomplete='name'><input id='cph' type='tel' inputmode='numeric' maxlength='11' placeholder='Số điện thoại' autocomplete='tel'><button id='cb' class='btn alt' type='button'>Gửi thông tin</button></details><p class='code'>Đưa màn hình này cho nhân viên để nhận quà · Mã lượt #" + esc(info.id) + "</p><button class='btn' onclick='location.reload()'>Đóng</button>";
+    b.innerHTML = "<div class='lx big'></div><h2>Đã ghi nhận hóa đơn!</h2><h1>" + esc(pz.n) + "</h1><img id='cim' class='cim' alt='' hidden><p id='cms'>Đang tạo ảnh chia sẻ…</p><div id='cac' hidden><button id='sh' class='btn' type='button'>📣 CHIA SẺ LÊN FACEBOOK</button><button id='dl' class='btn alt' type='button'>💾 Lưu ảnh về máy</button><textarea id='ct' rows='5' readonly></textarea><button id='cp' class='btn alt' type='button'>📋 Sao chép nội dung bài đăng</button></div><details><summary>Không dùng Facebook? Nhập tên + SĐT</summary><input id='cn' placeholder='Họ tên' autocomplete='name'><input id='cph' type='tel' inputmode='numeric' maxlength='11' placeholder='Số điện thoại' autocomplete='tel'><button id='cb' class='btn alt' type='button'>Gửi thông tin</button></details><p class='code'>Đưa màn hình này cho nhân viên để nhận quà · Mã lượt #" + esc(info.id) + "</p><button class='btn' onclick='location.reload()'>Đóng</button>";
     var cap = caption(pz.n); $('ct').value = cap;
     $('cp').onclick = function () { $('ct').select(); try { navigator.clipboard.writeText(cap); } catch (e) { document.execCommand('copy'); } $('cp').textContent = '✔ Đã sao chép'; };
     $('cb').onclick = function () { var n = $('cn').value.trim(), p = $('cph').value.replace(/\D/g, ''); if (n.length < 2 || !/^\d{9,11}$/.test(p)) { $('cb').textContent = 'Nhập họ tên + SĐT đúng nhé'; return; } API.call('claim', { tok: info.tok, name: n, phone: p }).then(function () { $('cb').textContent = '✔ Đã gửi'; $('cb').disabled = true; }, function (e) { $('cb').textContent = e.message; }); };
