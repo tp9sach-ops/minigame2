@@ -42,3 +42,12 @@ body.rsopen #panel{display:none!important}
 .msg{width:max-content}
 .msg.big{font-size:clamp(18px,5vw,26px);line-height:1.3;white-space:nowrap}
 body:has(#panel.start:not([hidden])) .msg{display:none}
+
+/* lì xì vẽ bằng CSS (không dùng emoji vì emoji 🧧 có chữ Hán) */
+.lx{display:inline-block;width:14px;height:20px;border-radius:3px;background:linear-gradient(#e11d2e,#b30f1f);border:1px solid #ffd54a;position:relative;box-shadow:0 2px 4px #0005}
+.lx:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:2px 2px 50% 50%/2px 2px 100% 100%;background:#c8101f;border-bottom:1px solid #ffd54a}
+.lx:after{content:"";position:absolute;left:50%;top:9px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ffd54a}
+.pt.lx{width:16px;height:23px;font-size:0}
+.box .lx.big{display:block;width:44px;height:62px;margin:0 auto 6px;border-radius:6px;border-width:2px;font-size:0}
+.box .lx.big:before{height:24px}.box .lx.big:after{top:28px;width:14px;height:14px;margin-left:-7px}
+.lan{width:clamp(34px,9vw,54px);height:auto;font-size:0;top:calc(52px + env(safe-area-inset-top))}

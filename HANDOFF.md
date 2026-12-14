@@ -25,3 +25,9 @@ Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo �
 - `config.js` HTL.API còn rỗng (chế độ thử): cần dán Code.gs vào Google Sheet, triển khai web app, dán link /exec.
 - Chưa có ảnh quà thật: tải lên ở trang admin. Tên quà còn lấy từ game Giáng Sinh.
 - Tài nguyên cọp lấy từ GitHub Pages của luutru (HTL.ROOTS).
+
+## Phiên 15/12/2026 (sửa theo video)
+- Mũ thần tài bám xương đầu cả vị trí lẫn hướng (tet3d.js placeHat), cánh chuồn nhỏ lại; cọp gật/quay đầu mũ đi theo.
+- Decal logo ngực cọp bị polygonOffset kéo lên trước nắp → đã giảm (-1) trong patchTiger; nắp dời về phía trước 0,25 và thân cọp lùi thêm 0,23 (paws.js) nên áo không che nắp. Không co giãn bộ phận nào.
+- Bỏ chữ Hán: emoji 🧧 (có chữ 福) thay bằng lì xì vẽ CSS (.lx) và 🌼/🎉 trong chú thích + ảnh chia sẻ.
+- Màu cọp cam vàng ấm hơn (shader chỉ đổi lông vàng, giữ yếm xanh và mõm trắng); lồng đèn 3D có gân, nắp vàng, tua rua; lồng đèn góc màn hình là SVG thay emoji 🏮.
