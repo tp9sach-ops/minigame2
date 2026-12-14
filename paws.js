@@ -1,6 +1,6 @@
 /* TAY HỔ: hai tay vươn từ vai cọp tới núm nắp, đậy nắp rồi cầm nắp tráo. shuffle.js nối vào game.js. */
 (function () {
-  var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .75;
+  var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .62;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   /* lông cùng màu cọp: vàng kem, vằn nâu mảnh */
   function fur() {
@@ -15,7 +15,7 @@
     var plain = new TH.MeshStandardMaterial({ color: 0xf4d25c, roughness: .8, emissive: 0x3a2e08 });
     var cream = new TH.MeshStandardMaterial({ color: 0xfff3dc, roughness: .9, emissive: 0x2a2418 });
     function add(geo, mat) { var m = new TH.Mesh(geo, mat); m.castShadow = true; m.frustumCulled = false; g.add(m); return m; }
-    var p = { g: g, skin: skin, arm: add(new TH.SphereGeometry(.01, 4, 3), skin), root: add(new TH.SphereGeometry(.34, 18, 12), plain),
+    var p = { g: g, skin: skin, up: add(new TH.CylinderGeometry(1, 1, 2, 16, 1), skin), fo: add(new TH.CylinderGeometry(1, 1, 2, 16, 1), skin), el: add(new TH.SphereGeometry(.25, 16, 12), plain), root: add(new TH.SphereGeometry(.27, 18, 12), plain),
       hand: new TH.Group(), pos: new TH.Vector3(), from: new TH.Vector3(), slot: null, side: 1 };
     var palm = new TH.Mesh(new TH.SphereGeometry(.42, 22, 16), plain); palm.scale.set(1, .62, 1.05); p.hand.add(palm);
     for (var i = 0; i < 4; i++) {
@@ -43,14 +43,22 @@
     if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .22, s.g.position.z); }
     var h = shoulder(p); return new TH.Vector3(h.x + p.side * .5, h.y - .6, h.z + 1);
   }
-  /* một cánh tay liền, cong ra hai bên và luôn nằm dưới mặt cọp */
+  /* Tay 2 đoạn (cánh tay trên + cẳng tay) có ĐỘ DÀI CỐ ĐỊNH đúng tỷ lệ xương cọp, độ dày cố định.
+     Bàn tay chỉ với tới trong tầm tay; xa hơn thì thân cọp dịch theo (body()), tay KHÔNG dãn ra. */
+  var UP = .6, FO = .5, RU = .27, RF = .23;
+  function seg(m, a, b, r) {
+    var d = new TH.Vector3().subVectors(b, a), len = d.length() || .001;
+    m.position.copy(a).add(b).multiplyScalar(.5); m.scale.set(r, len / 2, r);
+    m.quaternion.setFromUnitVectors(new TH.Vector3(0, 1, 0), d.divideScalar(len));
+  }
   function draw(p) {
-    var h = shoulder(p), e = new TH.Vector3().addVectors(h, p.pos).multiplyScalar(.5);
-    e.x += p.side * .55; e.y = Math.max(h.y, p.pos.y) + .1;
-    var old = p.arm.geometry;
-    p.arm.geometry = new TH.TubeGeometry(new TH.QuadraticBezierCurve3(h, e, p.pos), 18, .29, 14, false);
-    old.dispose();
-    p.root.position.copy(h); p.hand.position.copy(p.pos);
+    var h = shoulder(p), t = p.pos.clone(), d = new TH.Vector3().subVectors(t, h), L = d.length(), max = UP + FO - .02;
+    if (L > max) { d.multiplyScalar(max / L); t.copy(h).add(d); L = max; }
+    var dir = d.clone().normalize(), a = (UP * UP - FO * FO + L * L) / (2 * Math.max(L, .05)), hh = Math.sqrt(Math.max(0, UP * UP - a * a));
+    var pole = new TH.Vector3(p.side * .8, -.5, .25); pole.sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize();
+    var el = h.clone().add(dir.clone().multiplyScalar(a)).add(pole.multiplyScalar(hh));
+    seg(p.up, h, el, RU); seg(p.fo, el, t, RF);
+    p.el.position.copy(el); p.root.position.copy(h); p.hand.position.copy(t);
   }
   function show() {
     if (on) return;
@@ -67,9 +75,20 @@
     if (done) done();
     return new Promise(function (r) { done = r; });
   }
+  var bx = 0, bt = 0, base = null;
+  function body(dt) {
+    var tg = G.tiger(); if (!tg) return;
+    if (!base) base = tg.g.position.clone();
+    var tx = 0, tl = 0;
+    if (on) { var xs = paws.filter(function (p) { return p.slot; }).map(function (p) { return p.slot.g.position.x; }); if (xs.length) { tx = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length; tx = Math.max(-2.2, Math.min(2.2, tx)); tl = 1; } }
+    var k = Math.min(1, dt * 9); bx += (tx - bx) * k; bt += (tl - bt) * Math.min(1, dt * 6);
+    tg.g.position.set(base.x + bx, base.y - .7 * bt, base.z + .3 * bt);
+    tg.g.rotation.x = .1 * bt;
+  }
   window.HTPaw = {
     init: function (o) { G = o; TH = o.TH; paws = [mk(), mk()]; paws[0].side = -1; },
     frame: function (dt) {
+      body(dt);
       if (!on) return;
       mv += dt;
       var u = Math.min(1, mv / MT), e = u * u * (3 - 2 * u);
@@ -96,11 +115,13 @@
     },
     /* chậm -> nhanh, rồi thêm một tràng tráo cực nhanh ở cuối */
     plan: function (LG, n) {
-      var steps = LG.plan(5, n, .85, .2).map(function (s) { return { dur: s.dur, pairs: [s.pairs[0]] }; });
+      /* tay cọp không dãn dài nên chỉ tráo hai nắp gần nhau (cách tối đa 1 nắp) */
+      function near(pr) { var a = pr[0], b = pr[1]; if (Math.abs(a - b) > 2) b = a + (b > a ? 1 + Math.floor(Math.random() * 2) : -1 - Math.floor(Math.random() * 2)); return [a, b]; }
+      var steps = LG.plan(5, n, .85, .2).map(function (s) { return { dur: s.dur, pairs: [near(s.pairs[0])] }; });
       var last = steps[steps.length - 1].pairs[0];
       for (var k = 0; k < 12; k++) {
         var a, b;
-        do { a = Math.floor(Math.random() * 5); b = Math.floor(Math.random() * 5); }
+        do { a = Math.floor(Math.random() * 5); b = Math.floor(Math.random() * 5); if (Math.abs(a - b) > 2) b = a + (b > a ? 1 : -1); }
         while (a === b || (Math.min(a, b) === Math.min(last[0], last[1]) && Math.max(a, b) === Math.max(last[0], last[1])));
         last = [a, b];
         steps.push({ dur: Math.max(.09, .17 - k * .012), pairs: [last] });
