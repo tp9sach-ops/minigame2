@@ -64,14 +64,15 @@
       act.forEach(function (p) { var g = goal(p); tx += g.x / act.length; ty += g.y / act.length; tz += p.slot.g.position.z / act.length; });
       tx = Math.max(-2.15, Math.min(2.15, tx - (act.length === 1 ? act[0].side * .8 : 0)));
       var sl = -1; act.forEach(function (p) { if (p.sl !== undefined) sl = Math.max(sl, p.sl); });
-      ty = 0; tz = Math.max(0, Math.min(.25, az + sl * .5));
+      /* ít cúi người, thiếu tầm với thì cả thân cọp chồm tới (tịnh tiến) thay vì gập lưng */
+      ty = 0; tz = Math.max(0, Math.min(.45, az + sl * .5));
     }
     var T = window.__T || {}, k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
     tg.g.position.set(base.x + ax, base.y + ay, base.z + az + (T.dz === undefined ? -.22 : T.dz));
     tg.g.updateMatrixWorld(true);
-    /* chồm tới bàn: chỉ XOAY xương; đầu xoay bù để mặt vẫn nhìn khách; chùm lông đỉnh đầu gập vào trong mũ */
-    lean += ((act.length ? (T.lean || .45) : .1) - lean) * k;
-    tilt(tg, 'spine', lean); tilt(tg, 'head', -lean * .85);
+    /* chồm tới bàn: chỉ XOAY xương; đầu xoay bù hơn một chút để mặt luôn ngẩng nhìn khách, không cúi gằm */
+    lean += ((act.length ? (T.lean || .22) : .1) - lean) * k;
+    tilt(tg, 'spine', lean); tilt(tg, 'head', -lean * (T.head || 1.3));
   }
   var lean = 0;
   function tilt(tg, n, a) {
@@ -90,14 +91,14 @@
       paws.forEach(function (p) { if (on) p.pos.lerpVectors(p.from, goal(p), e); solve(p); });
       if (u >= 1 && done) { var r = done; done = null; r(); }
     },
-    /* mở nắp: từng cặp, tay nắm núm rồi nhấc lên */
+    /* mở nắp: từng cặp, tay nắm núm rồi nhấc lên (nhịp chậm như bản đầu để khách kịp nhìn) */
     open: async function () {
       var groups = [[0, 1], [2, 3], [4]];
       for (var i = 0; i < groups.length; i++) {
         var l = groups[i].map(G.slotAt);
-        await move(l, .2);
+        await move(l, .26);
         l.forEach(function (s) { s.lt = 1; });
-        await wait(260);
+        await wait(380);
       }
     },
     /* đậy nắp: từng cặp, tay nắm núm nắp đang mở rồi ấn xuống */
@@ -105,9 +106,9 @@
       var groups = [[0, 1], [2, 3], [4]];
       for (var i = 0; i < groups.length; i++) {
         var l = groups[i].map(G.slotAt);
-        await move(l, .24);
+        await move(l, .32);
         l.forEach(function (s) { s.lt = 0; });
-        await wait(340);
+        await wait(520);
       }
     },
     /* nhịp nhanh thì không chờ tay tới nơi, tay đuổi theo trong lúc nắp chạy */
@@ -122,9 +123,9 @@
     /* chậm -> nhanh, cuối là một tràng cực nhanh. Chỉ tráo hai nắp cạnh nhau (tay không dãn, nắp không đụng nắp thứ ba),
        không lặp lại cặp vừa tráo. */
     plan: function (LG, n) {
-      var last = -1, FAST = 16;
+      var last = -1, FAST = 20;
       function pair() { var a; do { a = Math.floor(Math.random() * 4); } while (a === last); last = a; return [[a, a + 1]]; }
-      var steps = LG.plan(5, n, .6, .15).map(function (s) { return { dur: s.dur, pairs: pair() }; });
+      var steps = LG.plan(5, n, .75, .17).map(function (s) { return { dur: s.dur, pairs: pair() }; });
       for (var k = 0; k < FAST; k++) steps.push({ dur: Math.max(.07, .15 - k * .006), pairs: pair() });
       return steps;
     }
