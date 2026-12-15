@@ -8,18 +8,37 @@
     var C = window[k]; if (!C) return;
     window[k] = function () { var c = new C(); ctxs.push(c); return c; };
   });
+  /* nhạc đầu game bỏ qua 0,5 giây đầu (cả khi nhạc lặp lại) */
+  function skip(a) {
+    try { if (a.currentTime < .5) a.currentTime = .5; } catch (e) {}
+    if (a._sk) return; a._sk = 1; var last = 0;
+    a.addEventListener('loadedmetadata', function () { try { if (a.currentTime < .5) a.currentTime = .5; } catch (e) {} });
+    a.addEventListener('timeupdate', function () { if (last > 2 && a.currentTime < .4) { try { a.currentTime = .5; } catch (e) {} } last = a.currentTime; });
+  }
   function off() { EV.forEach(function (e) { document.removeEventListener(e, unlock, true); }); }
   function unlock() {
     ctxs.forEach(function (c) { if (c.state === 'suspended' && c.resume) c.resume(); });
     var bgm = auds[0]; if (!bgm) return;
     if (!bgm.paused) { off(); return; }
-    var p = bgm.play(); if (p && p.then) p.then(off, function () {});
+    skip(bgm); var p = bgm.play(); if (p && p.then) p.then(off, function () {});
   }
   EV.forEach(function (e) { document.addEventListener(e, unlock, true); });
   document.addEventListener('DOMContentLoaded', function () { var g = document.getElementById('gate'); if (g) g.click(); });
 })();
 
 /* Sửa 15/12: tay cọp luôn thấy khi tráo + cây anh đào hoành tráng hơn. Chạy sau khi các file khác nạp xong. */
+window.__T = { lean: .4, dz: .55 };
+/* Vá thêm game.js trước khi shuffle.js vá: (1) không chờ máy chủ quá 1,2 giây mới hiện cọp và nút; (2) quà to hơn, quà trúng to nhất. */
+(function () {
+  var F = window.fetch, X = [
+    ['Promise.all([tigerP, loadCfg()])', 'Promise.all([tigerP, Promise.race([loadCfg(), new Promise(function (r) { setTimeout(r, 1200); })])])'],
+    ['s.sprite.material.opacity = o * s.dim; s.sprite.visible = o > .01;', 's.sprite.material.opacity = o * s.dim; s.sprite.visible = o > .01; var sp = s.sprite, ts = phase === \'reveal\' ? (s === chosenSlot ? 3.4 : 1.9) : 2.3; sp.scale.x += (ts - sp.scale.x) * a; sp.scale.y = sp.scale.x; sp.position.y = .9 + (sp.scale.x - 1.7) * .45;']
+  ];
+  window.fetch = function (u) {
+    var p = F.apply(this, arguments); if (!/game\.js/.test(String(u && u.url || u))) return p;
+    return p.then(function (r) { return r.text().then(function (t) { X.forEach(function (q) { t = t.split(q[0]).join(q[1]); }); return new Response(t, { status: r.status, headers: r.headers }); }); });
+  };
+})();
 addEventListener('DOMContentLoaded', function () {
   var TH = window.THREE, tg = null, U = { only: { value: 0 }, a: { value: new TH.Vector3() }, b: { value: new TH.Vector3() } }, hl, hr;
   function find(S) { /* tìm lưới có xương của cọp, vá shader để lượt vẽ thêm chỉ giữ vùng quanh bàn tay */
@@ -58,4 +77,34 @@ addEventListener('DOMContentLoaded', function () {
       og = new TH.SphereGeometry(.09, 10, 8), om = new TH.MeshBasicMaterial({ color: 0xffd54a, toneMapped: false });
     for (var n = 0; n < 46; n++) { var d = new TH.Mesh(n % 2 ? og : lg, n % 2 ? om : lm); d.position.set((n * 2.37) % 9 - 4.5, 2.2 + (n * 1.13) % 2.8, -4.5 - (n % 5) * .12); d.rotation.z = Math.sin(n) * .35; S.add(d); }
   };
+  /* chậu đỏ viền vàng cho từng cây đào + cánh hoa đào rơi */
+  var tet2 = window.HTTet, init2 = tet2 && tet2.init, fr = tet2 && tet2.frame, rain = [];
+  function petal() {
+    var c = document.createElement('canvas'); c.width = c.height = 64; var x = c.getContext('2d'), g = x.createRadialGradient(32, 38, 2, 32, 34, 26);
+    g.addColorStop(0, '#fff'); g.addColorStop(1, '#ffb3cc'); x.fillStyle = g; x.beginPath(); x.moveTo(32, 6); x.bezierCurveTo(60, 14, 58, 50, 32, 58); x.bezierCurveTo(6, 50, 4, 14, 32, 6); x.fill();
+    return new TH.CanvasTexture(c);
+  }
+  function drift(n, size, sp, S) {
+    var pos = new Float32Array(n * 3), v = [], geo = new TH.BufferGeometry(), tx = petal(), i;
+    for (i = 0; i < n; i++) { pos[i * 3] = Math.random() * 18 - 9; pos[i * 3 + 1] = Math.random() * 10.5 - 1.4; pos[i * 3 + 2] = Math.random() * 11 - 8; v.push([sp * (.6 + Math.random() * .8), Math.random() * 6.28]); }
+    geo.setAttribute('position', new TH.BufferAttribute(pos, 3));
+    var pts = new TH.Points(geo, new TH.PointsMaterial({ map: tx, size: size, transparent: true, depthWrite: false, toneMapped: false, color: 0xffd6e4 })); pts.frustumCulled = false; S.add(pts);
+    rain.push(function (dt, tm) {
+      for (var k = 0; k < n; k++) {
+        pos[k * 3 + 1] -= v[k][0] * dt; pos[k * 3] += (Math.sin(tm * 1.2 + v[k][1]) * .5 + .15) * dt;
+        if (pos[k * 3 + 1] < -1.4) { pos[k * 3 + 1] = 9.2; pos[k * 3] = Math.random() * 18 - 9; }
+      }
+      geo.attributes.position.needsUpdate = true;
+    });
+  }
+  if (init2) tet2.init = function (o) {
+    init2.apply(tet2, arguments); var S = o.S, red = new TH.MeshLambertMaterial({ color: 0xc8102e, emissive: 0x3a0008 }), gold = new TH.MeshLambertMaterial({ color: 0xf6c21a, emissive: 0x6a4600 }), soil = new TH.MeshLambertMaterial({ color: 0x4a2a14 });
+    [[0, -5.4, 8.2], [.2, -5.7, 7.6], [-5.6, -6.2, 6.2], [5.6, -6.2, 6.2], [-2.7, -6, 7.4], [2.7, -6, 7.4], [0, -7.8, 10.4]].forEach(function (p) {
+      var r = p[2] * .08, h = r * .95, g = new TH.Group(), b = new TH.Mesh(new TH.CylinderGeometry(r, r * .72, h, 28), red), rim = new TH.Mesh(new TH.TorusGeometry(r, r * .08, 8, 32), gold), bd = new TH.Mesh(new TH.CylinderGeometry(r * .93, r * .87, h * .16, 28), gold), sd = new TH.Mesh(new TH.CircleGeometry(r * .96, 24), soil);
+      b.position.y = h / 2; rim.rotation.x = Math.PI / 2; rim.position.y = h; bd.position.y = h * .35; sd.rotation.x = -Math.PI / 2; sd.position.y = h * .96;
+      g.add(b, rim, bd, sd); g.position.set(p[0], -1.4, p[1]); S.add(g);
+    });
+    drift(90, .5, 1.1, S); drift(70, .32, .8, S);
+  };
+  if (fr) tet2.frame = function (dt, tm) { fr.apply(tet2, arguments); rain.forEach(function (f) { f(dt, tm || 0); }); };
 });
