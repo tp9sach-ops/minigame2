@@ -1,5 +1,5 @@
 /* Tay cọp không chìm vào thân: nghiêng ít + lùi thân ra sau (paws.js đọc window.__T). */
-window.__T = window.__T || { lean: .4, dz: .1 };
+window.__T = window.__T || { lean: .22, dz: .1, head: 1.3 };
 /* Nối tay hổ (paws.js) vào game.js bằng tìm-và-thay lúc chạy. Hụt một chỗ thì chạy game.js gốc. */
 /* Nút BẮT ĐẦU TRÁO: vào bàn cọp đứng yên, nắp đang đậy; bấm nút cọp mới mở nắp, đậy lại và tráo luôn. */
 window.HTReady = function () {
@@ -35,7 +35,7 @@ window.HTTopRender = function (R, S, cam) { var t = S.userData.top; if (!t) retu
     ['g.add(s.sprite); S.add(g); return s;', 'g.add(s.sprite); g.scale.setScalar(.57); var top = S.userData.top || (S.userData.top = window.HTTopScene(TH, S)); top.userData.shadow(g); top.add(g); return s;'],
     ['msg(\'Cọp mở nắp – ghi nhớ quà thật kỹ!\'); setTiger({ cheer: .85, wave: 0, k: 0 }); hop = true; await liftAll(1); chime();',
       'setTiger({ cheer: 0, wave: 0, k: 0 }); hop = false; msg(\'Sẵn sàng chưa? Nhìn cho kỹ nha!\', true); await window.HTReady(); msg(\'Cọp mở nắp – ghi nhớ quà thật kỹ!\'); await window.HTPaw.open(); chime();'],
-    ['await sleep(2800); msg(\'Cọp đậy nắp lại…\');', 'await window.HTPaw.release(); await sleep(1300); msg(\'Cọp đậy nắp lại…\');'],
+    ['await sleep(2800); msg(\'Cọp đậy nắp lại…\');', 'await window.HTPaw.release(); await sleep(1600); msg(\'Cọp đậy nắp lại…\');'],
     ['await liftAll(0); await sleep(350);', 'await window.HTPaw.cover(); await sleep(250);'],
     ['var steps = LG.plan(5, cfg.swaps || 16, 1.0, .24);', 'var steps = window.HTPaw.plan(LG, cfg.swaps || 16);'],
     ['setTiger({ k: .25 + .7 * (1 - (st.dur - .24) / .76), lean: .12,', 'setTiger({ k: 0, lean: .12,'],
