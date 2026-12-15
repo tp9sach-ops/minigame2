@@ -35,7 +35,7 @@
     b.up.updateMatrixWorld(true);
   }
   function goal(p) {
-    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .14, s.g.position.z); }
+    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .26, s.g.position.z + .12); }
     var b = bones(p), h = b ? wp(b.up) : new TH.Vector3(p.side, 1.6, -1.8); return h.add(new TH.Vector3(p.side * .35, -.55, .65));
   }
   function show() {
@@ -60,13 +60,21 @@
     var tx = 0, ty = 0, tz = 0, act = on ? paws.filter(function (p) { return p.slot; }) : [];
     if (act.length) {
       act.forEach(function (p) { var g = goal(p); tx += g.x / act.length; ty += g.y / act.length; tz += p.slot.g.position.z / act.length; });
-      tx = Math.max(-2.2, Math.min(2.2, tx - (act.length === 1 ? act[0].side * .8 : 0)));
-      ty = Math.max(-.85, Math.min(.25, ty + .35 - 1.78 - (base.y + 1.4)));
-      tz = Math.max(-.25, Math.min(.45, tz - .95 - base.z));
+      tx = Math.max(-1.6, Math.min(1.6, tx - (act.length === 1 ? act[0].side * .8 : 0)));
+      ty = 0; tz = 0;
     }
     var k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
     tg.g.position.set(base.x + ax, base.y + ay, base.z + az);
     tg.g.updateMatrixWorld(true);
+    /* chồm tới bàn: chỉ XOAY xương; đầu xoay bù để mặt vẫn nhìn khách; chùm lông đỉnh đầu gập vào trong mũ */
+    var T = window.__T || {}; lean += ((act.length ? (T.lean || .6) : .1) - lean) * k;
+    tilt(tg, 'spine', lean); tilt(tg, 'head', -lean * .85);
+  }
+  var lean = 0;
+  function tilt(tg, n, a) {
+    var b = tg.bones[window.TigerRig.IDX[n]]; if (!b) return;
+    var q = b.getWorldQuaternion(new TH.Quaternion()), pq = b.parent.getWorldQuaternion(new TH.Quaternion());
+    b.quaternion.copy(pq.invert().multiply(new TH.Quaternion().setFromAxisAngle(new TH.Vector3(1, 0, 0), a).multiply(q))); b.updateMatrixWorld(true);
   }
   window.HTPaw = {
     init: function (o) { G = o; TH = o.TH; paws = [mk(-1, 'R'), mk(1, 'L')]; },
