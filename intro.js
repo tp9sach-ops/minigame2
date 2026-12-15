@@ -1,3 +1,10 @@
+/* Logo Tách Hoa thật (logo-tachhoa.js nạp trước): vẽ lên biển hiệu, vòm trong tiệm và rèm; tải xong thì vẽ lại các texture của cửa hàng. */
+window.HTTachLogo = (function () {
+  var im = new Image(), ok = false;
+  im.onload = function () { ok = true; (window.__tl || []).forEach(function (p) { try { p(); } catch (e) {} }); };
+  if (window.HTTachLogoData) im.src = window.HTTachLogoData;
+  return { img: im, ok: function () { return ok; } };
+})();
 /* Cửa hàng 9 Sạch + Tách Hoa: nạp NGUYÊN code của tp9sach-ops/duanchuaon (ghim 1 commit) rồi đổi sang script thường cho three r128.
    Nạp lỗi thì chỉ thiếu 2 tiệm, game vẫn chạy. */
 window.HTStores = { build: function (THREE) {
@@ -11,7 +18,24 @@ window.HTStores = { build: function (THREE) {
   function strip(s) {
     return s.replace(/^import .*$/gm, '').replace(/^export /gm, '').replace(/^const LOGO_URL = .*$/m, '')
       .replace('LOGO = new Image();', "LOGO = new Image(); LOGO.crossOrigin = 'anonymous';")
+      .replace('  paint();\n  try {', '  paint(); (window.__tl = window.__tl || []).push(paint);\n  try {')
       .replace(/document\.fonts\?\.ready\?\.then\(paint\); document\.fonts\?\.load\?\.\(('[^']*')\)/, 'document.fonts.ready.then(paint); document.fonts.load($1)');
+  }
+  /* Tách Hoa: thay logo vẽ tay bằng LOGO THẬT (ảnh nét trắng) ở biển hiệu, vòm treo trong tiệm và rèm noren. Hụt chỗ nào thì giữ bản cũ. */
+  var TACH_FN = [
+    'function tachLogo(g, cx, cy, mw, mh) { var L = window.HTTachLogo; if (!L || !L.ok()) return false; var im = L.img, k = Math.min(mw / im.width, mh / im.height), W = im.width * k, H = im.height * k;',
+    ' g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.shadowColor = "rgba(0,30,110,.45)"; g.shadowBlur = 12; g.shadowOffsetY = 5; g.drawImage(im, cx - W / 2, cy - H / 2, W, H); g.restore(); return true; }',
+    'function tachSign(g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#0a49bb"); gr.addColorStop(1, "#0e5ed8"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.strokeStyle = "#fff3cf"; g.lineWidth = 10; g.strokeRect(9, 9, w - 18, h - 18);',
+    ' if (!tachLogo(g, w / 2, h / 2, w * .8, h - 64)) cupLogo(g, w / 2 - 170, 90, 340, "#fff"); }',
+    'function tachArch(g, w, h) { g.fillStyle = "#2d78cf"; g.beginPath(); g.moveTo(60, 14); g.arcTo(w - 14, 14, w - 14, h - 14, 40); g.arcTo(w - 14, h - 14, 14, h - 14, 40); g.arcTo(14, h - 14, 14, 14, 40); g.arcTo(14, 14, w - 14, 14, 40); g.closePath(); g.fill(); g.strokeStyle = "#fff3cf"; g.lineWidth = 8; g.stroke();',
+    ' if (!tachLogo(g, w / 2, h / 2, w - 80, h - 44)) cupLogo(g, w / 2 - 90, 30, 180, "#fff"); }'
+  ].join('\n') + '\n';
+  function tach(s) {
+    var a = s.indexOf('const signTex'), b = s.indexOf('/** Hai dòng chữ'), c = s.indexOf('/** Biển vòm'), d = s.indexOf('/** Rèm noren');
+    if (a < 0 || b < a || c < b || d < c) return s;
+    return (s.slice(0, a) + TACH_FN + 'const signTex = () => liveTex(1600, 520, (g, w, h) => { tachSign(g, w, h); });\n' + s.slice(b, c) +
+      'const archTex = () => liveTex(900, 300, (g, w, h) => { tachArch(g, w, h); });\n' + s.slice(d))
+      .replace("cupLogo(g, 20, 210, 90, '#fff');", 'tachLogo(g, 128, 255, 160, 140);');
   }
   Promise.all(['js/util.js', 'js/scene/textures.js', 'js/world/outside.js', 'js/scene/store9sach.js', 'js/scene/tachhoa.js'].map(get)).then(function (s) {
     var code = "var TAU = Math.PI * 2, LOGO_URL = 'https://tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp';\n" +
@@ -19,7 +43,7 @@ window.HTStores = { build: function (THREE) {
       cut(s[0], 'export function mulberry32', '\n}') + '\n' + cut(s[1], 'const tex = (canvas', '\n};') + '\n' + cut(s[1], 'export function villageTileTexture', '\n}') + '\n' +
       cut(s[2], 'export const STORE_9SACH', '\n};') + '\n' + cut(s[2], 'export const STORE_TACHHOA', '\n};') + '\n' +
       'var a = (function (S) {\n' + strip(s[3]) + '\nreturn buildStore9Sach(); })(STORE_9SACH);\n' +
-      'var b = (function (S) {\n' + strip(s[4]) + '\nreturn buildTachHoa(); })(STORE_TACHHOA);\nreturn [a, b];';
+      'var b = (function (S) {\n' + strip(tach(s[4])) + '\nreturn buildTachHoa(); })(STORE_TACHHOA);\nreturn [a, b];';
     new Function('THREE', code)(THREE).forEach(function (g, i) {
       g.position.set(0, 0, 0);
       g.traverse(function (m) { var mm = m.material; if (mm && mm.isMeshStandardMaterial && mm.emissive.getHex()) mm.emissiveIntensity *= .6; });
@@ -28,15 +52,15 @@ window.HTStores = { build: function (THREE) {
   }).catch(function (e) { console.warn('Không nạp được cửa hàng', e); });
   return out;
 } };
-/* CẢNH MỞ ĐẦU: hoa anh đào 3D rơi nhẹ + nút BẮT ĐẦU -> bấm thì máy quay bay dọc đường làng Tết, rẽ vào cửa hàng 9 Sạch (~3 giây),
+/* CẢNH MỞ ĐẦU: hoa anh đào 3D rơi nhẹ + nút BẮT ĐẦU -> bấm thì máy quay bay dọc đường làng Tết, rẽ vào cửa hàng 9 Sạch (~3,3 giây),
    rồi lóe sáng chuyển sang bàn tráo ly có cọp đang chờ.
    Nối vào game.js qua shuffle.js:
      HTIntro.init({TH,S,R,cam,tgt,tiger})  dựng cảnh riêng (V) dùng chung renderer R
      HTIntro.render(dt)                    true = đã vẽ cảnh mở đầu (bỏ qua cảnh game), false = vẽ cảnh game như thường
-     HTIntro.play()                        Promise, xong sau ~3 giây khi máy quay vào tới trong cửa hàng
+     HTIntro.play()                        Promise, xong sau ~3,3 giây khi máy quay vào tới trong cửa hàng
    Hỏng chỗ nào thì bỏ qua: game vẫn chạy bình thường. Kiểm thử: HTIntro.seek(0..1), HTIntro.state(). */
 (function () {
-  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 2.2;
+  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.3;
   var live = [], logoImg = null, logoOK = false, trees = [], lants = [], lantMesh = null, petals = [], cw = 0, ch = 0;
   var LOGO = 'https://tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp';
   var GREEN = '#1b6f3a', YELLOW = '#f6c211', ORANGE = '#f2a31b', RED = '#d8262c';
@@ -258,7 +282,8 @@ window.HTStores = { build: function (THREE) {
       curP = new TH.CatmullRomCurve3([[.2, 1.55, 8.5], [-1.4, 2.2, -8], [-4.6 + wx, 3.0, SZ + 3.5 + wz / 2], [-1.0, 2.6, SZ + 1], [7.4, 1.7, SZ], [12.6, 1.6, SZ]].map(V3), false, 'centripetal');
       curL = new TH.CatmullRomCurve3([[.8, 2.9, -22], [6, 3.4, SZ + 3], [SX, 5.0, SZ + 2.2 + wz], [SX, 4.2, SZ + wz / 3], [SX + 7, 2.0, SZ], [SX + 9, 1.7, SZ]].map(V3), false, 'centripetal');
     }
-    var e = u * .7 + u * u * (3 - 2 * u) * .3, p = curP.getPoint(e), l = curL.getPoint(e), walk = u > 0 ? Math.min(1, u * 8) : 0;
+    /* chậm lúc đầu, êm lúc cuối (smootherstep trộn với đường thẳng) để máy quay không giật khi vào cửa hàng */
+    var e = u * .2 + u * u * u * (u * (u * 6 - 15) + 10) * .8, p = curP.getPoint(e), l = curL.getPoint(e), walk = u > 0 ? Math.min(1, u * 8) * (1 - Math.max(0, (u - .85) / .15)) : 0;
     p.y += Math.sin(tm * 9) * .02 * walk; if (u <= 0) { p.x += Math.sin(tm * .45) * .22; p.y += Math.sin(tm * .6) * .06; l.x += Math.sin(tm * .35) * .6; l.y += Math.sin(tm * .5) * .12; }
     camV.position.copy(p); camV.lookAt(l);
   }
@@ -267,11 +292,18 @@ window.HTStores = { build: function (THREE) {
     camV.aspect = a; camV.fov = a < .8 ? 68 : a < 1.2 ? 60 : 52; camV.updateProjectionMatrix();
   }
   function finish() {
-    state = 'done'; var f = fx; if (f) { f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity .7s ease-out'; f.style.opacity = 0; setTimeout(function () { try { f.remove(); } catch (e) {} }, 900); }
+    state = 'done'; var f = fx; if (f) { f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 1s ease-out'; f.style.opacity = 0; setTimeout(function () { try { f.remove(); } catch (e) {} }, 1200); }
     var r = resolveFn; resolveFn = null; if (r) r();
   }
+  /* biên dịch sẵn shader của cảnh game khi cọp đã tải xong (lúc khách còn đứng ở màn đầu) để lúc chuyển cảnh không bị khựng */
+  function pre(o) {
+    (function w() {
+      if (window.__gameReady) window.__gameReady.then(function () { setTimeout(function () { try { R.compile(o.S, o.cam); if (o.S.userData && o.S.userData.top) R.compile(o.S.userData.top, o.cam); } catch (e) {} }, 300); });
+      else setTimeout(w, 200);
+    })();
+  }
   window.HTIntro = {
-    init: function (o) { TH = o.TH; R = o.R; try { if (!window.HTBlossom) throw 0; build(); window.HTIntroReady = true; } catch (e) { console.warn('Cảnh mở đầu lỗi, bỏ qua', e); state = 'done'; } },
+    init: function (o) { TH = o.TH; R = o.R; try { if (!window.HTBlossom) throw 0; build(); window.HTIntroReady = true; pre(o); } catch (e) { console.warn('Cảnh mở đầu lỗi, bỏ qua', e); state = 'done'; } },
     state: function () { return state; },
     seek: function (u) { seekU = (u === null || u === undefined) ? null : u; },
     play: function () {
@@ -287,7 +319,7 @@ window.HTStores = { build: function (THREE) {
         if (seekU !== null) u = seekU; else if (state === 'fly') u = Math.min(1, (performance.now() - tFly0) / 1000 / FLY);
         aim(u); updPetals(dt); updLants();
         trees.forEach(function (t, i) { t.rotation.z = Math.sin(tm * .8 + i * 1.7) * .012; t.rotation.x = Math.cos(tm * .6 + i) * .008; });
-        if (fx && seekU === null) fx.style.opacity = u < .86 ? 0 : Math.min(1, (u - .86) / .12);
+        if (fx && seekU === null) { var fu = Math.max(0, Math.min(1, (u - .74) / .26)); fx.style.opacity = fu * fu * (3 - 2 * fu); }
         R.render(V, camV);
         if (state === 'fly' && u >= 1 && seekU === null) { finish(); return false; }
         return true;
