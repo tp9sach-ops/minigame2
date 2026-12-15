@@ -7,8 +7,13 @@
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function box() { var rs = $('rs'); rs.hidden = false; document.body.classList.add('rsopen'); return rs.querySelector('.box'); }
-  function wGet() { try { var w = JSON.parse(localStorage.getItem(WK) || 'null'); if (w && w.tok && Date.now() - w.t < TTL) return w; } catch (e) {} return null; }
-  function wSet(o) { try { localStorage.setItem(WK, JSON.stringify(o)); } catch (e) {} }
+  /* lượt chờ gắn với máy chủ đã tạo ra nó: đổi máy chủ (hoặc chế độ thử) thì lượt cũ bị bỏ, khỏi báo "Không thấy lượt chơi" */
+  function apiKey() { return (window.HTL && window.HTL.API) || 'demo'; }
+  function wGet() { try { var w = JSON.parse(localStorage.getItem(WK) || 'null'); if (w && w.tok && w.a === apiKey() && Date.now() - w.t < TTL) return w; } catch (e) {} return null; }
+  function wSet(o) { o.a = apiKey(); try { localStorage.setItem(WK, JSON.stringify(o)); } catch (e) {} }
+  function gone(e) { return !!(e && /Không thấy lượt chơi/.test(e.message || '')); }
+  /* máy chủ không còn lượt này (quá hạn / đã xóa): bỏ lượt, cho chơi lại thay vì kẹt ở màn nhập hóa đơn */
+  function expired() { wClear(); var b = box(); b.innerHTML = "<h2>Lượt chơi không còn</h2><p>Lượt chơi này đã hết hạn hoặc không còn trên hệ thống. Bạn bấm <b>CHƠI LƯỢT MỚI</b> để chơi lại nhé!</p><button class='btn' type='button' onclick='location.reload()'>CHƠI LƯỢT MỚI</button>"; }
   function wClear() { try { localStorage.removeItem(WK); } catch (e) {} }
   function prizeImg(p) { return p && p.i ? "<img class='gimg' src='" + esc(p.i) + "' alt=''>" : "<div class='big'>" + esc((p && p.e) || '🎁') + "</div>"; }
   function caption(pn) { return '🐯🎁 Mình vừa chơi Hổ Tráo Ly – Xuân Tết 9 Sạch và rinh được ' + pn + ' luôn nè! 🎉🌼\nCọp tráo nắp nhanh hoa cả mắt mà mình vẫn chọn trúng, may mắn đầu xuân quá đi! 🔥\n👉 Ai có hóa đơn mua sắm tại 9 Sạch là được chơi, mọi người thử vận may như mình nha! 😍\n' + HASH; }
@@ -42,7 +47,7 @@
     b.innerHTML = "<div class='big'>🎉</div><h2>Chúc mừng bạn trúng</h2>" + prizeImg(pz) + "<h1>" + esc(pz.n) + "</h1><p>Nhập <b>số hóa đơn</b> để xác nhận và nhận quà nhé!</p><input id='bh' placeholder='Số hóa đơn' autocomplete='off' aria-label='Số hóa đơn'><p id='be' class='err'></p><button id='bb' class='btn' type='button'>✅ XÁC NHẬN NHẬN QUÀ</button>";
     $('bb').onclick = function () {
       var v = $('bh').value.trim(); if (!v) { $('be').textContent = 'Vui lòng nhập số hóa đơn'; return; } $('bb').disabled = true; $('be').textContent = '';
-      API.call('bill', { tok: info.tok, inv: v }).then(function () { wSet({ tok: info.tok, id: info.id, p: info.p, t: Date.now(), billed: 1 }); step2(); }, function (e) { $('be').textContent = e.message; $('bb').disabled = false; });
+      API.call('bill', { tok: info.tok, inv: v }).then(function () { wSet({ tok: info.tok, id: info.id, p: info.p, t: Date.now(), billed: 1 }); step2(); }, function (e) { if (gone(e)) return expired(); $('be').textContent = e.message; $('bb').disabled = false; });
     };
   }
   function step2() {
@@ -50,7 +55,7 @@
     b.innerHTML = "<div class='lx big'></div><h2>Đã ghi nhận hóa đơn!</h2><h1>" + esc(pz.n) + "</h1><img id='cim' class='cim' alt='' hidden><p id='cms'>Đang tạo ảnh chia sẻ…</p><div id='cac' hidden><button id='sh' class='btn' type='button'>📣 CHIA SẺ LÊN FACEBOOK</button><button id='dl' class='btn alt' type='button'>💾 Lưu ảnh về máy</button><textarea id='ct' rows='5' readonly></textarea><button id='cp' class='btn alt' type='button'>📋 Sao chép nội dung bài đăng</button></div><details><summary>Không dùng Facebook? Nhập tên + SĐT</summary><input id='cn' placeholder='Họ tên' autocomplete='name'><input id='cph' type='tel' inputmode='numeric' maxlength='11' placeholder='Số điện thoại' autocomplete='tel'><button id='cb' class='btn alt' type='button'>Gửi thông tin</button></details><p class='code'>Đưa màn hình này cho nhân viên để nhận quà · Mã lượt #" + esc(info.id) + "</p><button class='btn' onclick='location.reload()'>Đóng</button>";
     var cap = caption(pz.n); $('ct').value = cap;
     $('cp').onclick = function () { $('ct').select(); try { navigator.clipboard.writeText(cap); } catch (e) { document.execCommand('copy'); } $('cp').textContent = '✔ Đã sao chép'; };
-    $('cb').onclick = function () { var n = $('cn').value.trim(), p = $('cph').value.replace(/\D/g, ''); if (n.length < 2 || !/^\d{9,11}$/.test(p)) { $('cb').textContent = 'Nhập họ tên + SĐT đúng nhé'; return; } API.call('claim', { tok: info.tok, name: n, phone: p }).then(function () { $('cb').textContent = '✔ Đã gửi'; $('cb').disabled = true; }, function (e) { $('cb').textContent = e.message; }); };
+    $('cb').onclick = function () { var n = $('cn').value.trim(), p = $('cph').value.replace(/\D/g, ''); if (n.length < 2 || !/^\d{9,11}$/.test(p)) { $('cb').textContent = 'Nhập họ tên + SĐT đúng nhé'; return; } API.call('claim', { tok: info.tok, name: n, phone: p }).then(function () { $('cb').textContent = '✔ Đã gửi'; $('cb').disabled = true; }, function (e) { if (gone(e)) return expired(); $('cb').textContent = e.message; }); };
     mkCollage(pz).then(function (blob) {
       collage = blob; if (!blob) { $('cms').textContent = 'Chúc mừng bạn! Hãy chụp màn hình này để khoe bạn bè nhé.'; return; }
       url = URL.createObjectURL(blob); $('cim').src = url; $('cim').hidden = false; $('cms').textContent = 'Ảnh khoe quà đã sẵn sàng!'; $('cac').hidden = false;
