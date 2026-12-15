@@ -36,7 +36,7 @@ window.HTStores = { build: function (THREE) {
      HTIntro.play()                        Promise, xong sau ~3 giây khi máy quay vào tới trong cửa hàng
    Hỏng chỗ nào thì bỏ qua: game vẫn chạy bình thường. Kiểm thử: HTIntro.seek(0..1), HTIntro.state(). */
 (function () {
-  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.3;
+  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 2.2;
   var live = [], logoImg = null, logoOK = false, trees = [], lants = [], lantMesh = null, petals = [], cw = 0, ch = 0;
   var LOGO = 'https://tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp';
   var GREEN = '#1b6f3a', YELLOW = '#f6c211', ORANGE = '#f2a31b', RED = '#d8262c';

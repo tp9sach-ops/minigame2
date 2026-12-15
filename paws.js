@@ -26,6 +26,7 @@
     var S = wp(b.up), E = wp(b.fo), C = tip(p, b), l1 = S.distanceTo(E), l2 = E.distanceTo(C);
     var d = p.pos.clone().sub(S), L = Math.max(Math.abs(l1 - l2) + .01, Math.min(d.length(), l1 + l2 - .005)), dir = d.normalize();
     var T = S.clone().addScaledVector(dir, L), a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    p.sl = p.pos.distanceTo(S) - (l1 + l2 - .04); /* >0: tay không với tới, thân phải chồm thêm */
     var pole = new TH.Vector3(p.side, -.1, .55); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     var el = S.clone().addScaledVector(dir, a).addScaledVector(pole, h);
     aim(b.up, E.sub(S), el.clone().sub(S));
@@ -35,8 +36,8 @@
     b.up.updateMatrixWorld(true);
   }
   function goal(p) {
-    if (p.slot) { var s = p.slot; /* bàn tay ở trên núm và chếch ra ngoài, để nắp (vẽ đè lên cọp) không che mất tay */
-      return new TH.Vector3(s.g.position.x + p.side * .34, s.g.position.y + (s.lift.position.y + .93) * LID + .2, s.g.position.z + .75); }
+    if (p.slot) { var s = p.slot, v = new TH.Vector3(0, 1.04, 0); /* lòng bàn tay đặt ĐÚNG lên núm nắp (theo vị trí thật của nắp, kể cả khi nắp nghiêng/nhấc) */
+      s.lift.updateWorldMatrix(true, false); s.lift.localToWorld(v); v.y += .03; v.z += .06; return v; }
     var b = bones(p), h = b ? wp(b.up) : new TH.Vector3(p.side, 1.6, -1.8); return h.add(new TH.Vector3(p.side * .35, -.55, .65));
   }
   function show() {
@@ -62,7 +63,8 @@
     if (act.length) {
       act.forEach(function (p) { var g = goal(p); tx += g.x / act.length; ty += g.y / act.length; tz += p.slot.g.position.z / act.length; });
       tx = Math.max(-2.15, Math.min(2.15, tx - (act.length === 1 ? act[0].side * .8 : 0)));
-      ty = 0; tz = 0;
+      var sl = -1; act.forEach(function (p) { if (p.sl !== undefined) sl = Math.max(sl, p.sl); });
+      ty = 0; tz = Math.max(0, Math.min(.25, az + sl * .5));
     }
     var T = window.__T || {}, k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
     tg.g.position.set(base.x + ax, base.y + ay, base.z + az + (T.dz === undefined ? -.22 : T.dz));
@@ -93,9 +95,9 @@
       var groups = [[0, 1], [2, 3], [4]];
       for (var i = 0; i < groups.length; i++) {
         var l = groups[i].map(G.slotAt);
-        await move(l, .26);
+        await move(l, .2);
         l.forEach(function (s) { s.lt = 1; });
-        await wait(380);
+        await wait(260);
       }
     },
     /* đậy nắp: từng cặp, tay nắm núm nắp đang mở rồi ấn xuống */
@@ -103,9 +105,9 @@
       var groups = [[0, 1], [2, 3], [4]];
       for (var i = 0; i < groups.length; i++) {
         var l = groups[i].map(G.slotAt);
-        await move(l, .32);
+        await move(l, .24);
         l.forEach(function (s) { s.lt = 0; });
-        await wait(520);
+        await wait(340);
       }
     },
     /* nhịp nhanh thì không chờ tay tới nơi, tay đuổi theo trong lúc nắp chạy */
@@ -120,9 +122,9 @@
     /* chậm -> nhanh, cuối là một tràng cực nhanh. Chỉ tráo hai nắp cạnh nhau (tay không dãn, nắp không đụng nắp thứ ba),
        không lặp lại cặp vừa tráo. */
     plan: function (LG, n) {
-      var last = -1, FAST = 20;
+      var last = -1, FAST = 16;
       function pair() { var a; do { a = Math.floor(Math.random() * 4); } while (a === last); last = a; return [[a, a + 1]]; }
-      var steps = LG.plan(5, n, .75, .17).map(function (s) { return { dur: s.dur, pairs: pair() }; });
+      var steps = LG.plan(5, n, .6, .15).map(function (s) { return { dur: s.dur, pairs: pair() }; });
       for (var k = 0; k < FAST; k++) steps.push({ dur: Math.max(.07, .15 - k * .006), pairs: pair() });
       return steps;
     }

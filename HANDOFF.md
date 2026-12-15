@@ -65,5 +65,11 @@ Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo �
 - Google Sheets: config.js đã có link /exec; Code.gs lưu ảnh tối đa 45.000 ký tự (giới hạn ô 50.000), admin tự thu nhỏ ảnh dưới 44.000. Chưa thử lưu ảnh thật qua admin.
 - Việc nên làm tiếp: xem tay khi tráo trên điện thoại (nếu tay còn sát thân, tăng vị trí tay hoặc cho thân chồm tới theo z trong paws.js body()); chỉnh vị trí/kích thước trang trí trong deco.js build().
 
+## Phiên 15/12/2026 (16h) – tốc độ, tay chạm nắp, quà hiện ngoài nắp
+- TỐC ĐỘ (start.js khối "Vá thêm game.js", shuffle.js P, index.html): (1) nút BẮT ĐẦU CHƠI bấm được ngay, cảnh bay (FLY 2,2 giây, intro.js) chạy song song với lệnh `play` gửi Apps Script, run() chờ cả hai + `window.__gameReady` (cọp); (2) cấu hình + ảnh quà lưu localStorage `htl_cfgc`, vào lần sau có ngay, máy chủ trả lời sau thì cập nhật; (3) nhạc: thử file trong repo trước, preload none rồi nạp sau khi cọp xong (nhạc tráo nạp khi bấm bắt đầu); (4) phông chữ Google nạp không chặn hiển thị, preload sakura.bin + 2 webp; (5) pixel ratio tối đa 1,5 và tự hạ xuống 1 rồi 0,75 nếu 80 khung đầu trung bình chậm hơn 32ms (hàm qual trong start.js); (6) rút thời gian mở/đậy nắp, tráo (paws.js: wait 260/340, plan .6→.15, FAST 16), xem quà 1,3 giây.
+- TAY CHẠM NẮP (paws.js goal): lòng bàn tay đặt đúng lên núm nắp theo vị trí thật của nắp (lift.localToWorld(0,1.04,0)). Nếu tay không với tới, thân chồm tới theo z tối đa 0,25 (p.sl = khoảng thiếu, body() tz). Cần xem trên điện thoại với cọp thật.
+- QUÀ NGOÀI NẮP (start.js, vá frame của game.js): khi mở, nắp nhấc lên 3,4 đơn vị, lùi 1,0 và nghiêng ra sau (lift.position/rotation); quà là sprite to (3,5; món trúng 6,4), vẽ đè (depthTest false), nằm dưới nắp, nắp ở giữa vẽ trên cùng; đóng nắp thì nắp hạ xuống choàng lên dĩa còn quà co nhỏ và mờ dần theo s.lv. Chỉnh kích thước ở biến ts, yb.
+- Đã chụp thử Chromium giả lập (cọp thật bị chặn nên chỉ có cọp 2D): chưa kiểm được tay thật chạm nắp, cần xem trên điện thoại.
+
 ## QUY TẮC (chép nguyên văn vào mọi bản bàn giao)
 For the 9 Sạch monthly-archive project (and any long multi-session build): after EVERY reply, attach an updated handoff .md so a fresh session with no memory can continue exactly and in detail; if there isn't room to finish everything, send the handoff first; copy this rule verbatim into every handoff.
