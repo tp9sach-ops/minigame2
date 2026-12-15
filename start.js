@@ -27,7 +27,7 @@
 })();
 
 /* Sửa 15/12: tay cọp luôn thấy khi tráo + cây anh đào hoành tráng hơn. Chạy sau khi các file khác nạp xong. */
-window.__T = { lean: .4, dz: .55 };
+window.__T = { lean: .4, dz: .1 };
 /* Vá thêm game.js trước khi shuffle.js vá: (1) không chờ máy chủ quá 1,2 giây mới hiện cọp và nút; (2) quà to hơn, quà trúng to nhất. */
 (function () {
   var F = window.fetch, X = [
@@ -98,11 +98,13 @@ addEventListener('DOMContentLoaded', function () {
     });
   }
   if (init2) tet2.init = function (o) {
-    init2.apply(tet2, arguments); var S = o.S, red = new TH.MeshLambertMaterial({ color: 0xc8102e, emissive: 0x3a0008 }), gold = new TH.MeshLambertMaterial({ color: 0xf6c21a, emissive: 0x6a4600 }), soil = new TH.MeshLambertMaterial({ color: 0x4a2a14 });
+    init2.apply(tet2, arguments); var S = o.S;
+    var HD = window.HTDeco;
     [[0, -5.4, 8.2], [.2, -5.7, 7.6], [-5.6, -6.2, 6.2], [5.6, -6.2, 6.2], [-2.7, -6, 7.4], [2.7, -6, 7.4], [0, -7.8, 10.4]].forEach(function (p) {
-      var r = p[2] * .08, h = r * .95, g = new TH.Group(), b = new TH.Mesh(new TH.CylinderGeometry(r, r * .72, h, 28), red), rim = new TH.Mesh(new TH.TorusGeometry(r, r * .08, 8, 32), gold), bd = new TH.Mesh(new TH.CylinderGeometry(r * .93, r * .87, h * .16, 28), gold), sd = new TH.Mesh(new TH.CircleGeometry(r * .96, 24), soil);
-      b.position.y = h / 2; rim.rotation.x = Math.PI / 2; rim.position.y = h; bd.position.y = h * .35; sd.rotation.x = -Math.PI / 2; sd.position.y = h * .96;
-      g.add(b, rim, bd, sd); g.position.set(p[0], -1.4, p[1]); S.add(g);
+      var r = p[2] * .12, g = HD && HD.pot ? HD.pot(r) : null; if (!g) return;
+      g.position.set(p[0], -1.4, p[1]); S.add(g);
+      /* hạ cây xuống đất trong chậu: nâng gốc cây lên bằng mặt đất của chậu */
+      S.children.forEach(function (c) { if (c !== g && c.isGroup && Math.abs(c.position.x - p[0]) < .01 && Math.abs(c.position.z - p[1]) < .01 && Math.abs(c.position.y + 1.4) < .01) c.position.y += g.userData.top * .9; });
     });
     drift(90, .5, 1.1, S); drift(70, .32, .8, S);
   };

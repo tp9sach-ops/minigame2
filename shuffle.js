@@ -1,5 +1,5 @@
 /* Tay cọp không chìm vào thân: nghiêng ít + lùi thân ra sau (paws.js đọc window.__T). */
-window.__T = window.__T || { lean: .4, dz: .3 };
+window.__T = window.__T || { lean: .4, dz: .1 };
 /* Nối tay hổ (paws.js) vào game.js bằng tìm-và-thay lúc chạy. Hụt một chỗ thì chạy game.js gốc. */
 /* Nút BẮT ĐẦU TRÁO: vào bàn cọp đứng yên, nắp đang đậy; bấm nút cọp mới mở nắp, đậy lại và tráo luôn. */
 window.HTReady = function () {
@@ -24,8 +24,8 @@ window.HTTopRender = function (R, S, cam) { var t = S.userData.top; if (!t) retu
 (function () {
   var SRC = 'game.js?v=6';
   var P = [
-    ['{ p: [[-1.2, 2.5], [1.2, 2.5], [-1.2, .15], [1.2, .15], [0, -2.2]], tw: 5.8, z0: -3.4, z1: 4.0, hw: 2.9, hh: 5.4 }', '{ p: [[-2.72, -.4], [-1.36, -.52], [0, -.56], [1.36, -.52], [2.72, -.4]], tw: 7.4, z0: -.95, z1: 1.3, hw: 3.5, hh: 5.2 }'],
-    ['{ p: [[-3.9, .3], [-1.95, .3], [0, .3], [1.95, .3], [3.9, .3]], tw: 11.6, z0: -1.9, z1: 2.1, hw: 4.9, hh: 3.7 }', '{ p: [[-2.8, -.4], [-1.4, -.55], [0, -.6], [1.4, -.55], [2.8, -.4]], tw: 8.4, z0: -.95, z1: 1.3, hw: 4.2, hh: 5.6 }'],
+    ['{ p: [[-1.2, 2.5], [1.2, 2.5], [-1.2, .15], [1.2, .15], [0, -2.2]], tw: 5.8, z0: -3.4, z1: 4.0, hw: 2.9, hh: 5.4 }', '{ p: [[-2.72, .05], [-1.36, -.07], [0, -.11], [1.36, -.07], [2.72, .05]], tw: 7.4, z0: -.5, z1: 1.45, hw: 3.5, hh: 5.2 }'],
+    ['{ p: [[-3.9, .3], [-1.95, .3], [0, .3], [1.95, .3], [3.9, .3]], tw: 11.6, z0: -1.9, z1: 2.1, hw: 4.9, hh: 3.7 }', '{ p: [[-2.8, .05], [-1.4, -.1], [0, -.15], [1.4, -.1], [2.8, .05]], tw: 8.4, z0: -.5, z1: 1.45, hw: 4.2, hh: 5.6 }'],
     ['A.g.position.set(pa.x + dx * e + nx * h * sn, .25 * sn, pa.z + dz * e + nz * h * sn); B.g.position.set(pb.x - dx * e - nx * h * sn, .25 * sn, pb.z - dz * e - nz * h * sn);',
       'A.g.position.set(pa.x + dx * e, .2 * sn, pa.z + dz * e + 1.1 * sn); B.g.position.set(pb.x - dx * e, .2 * sn, pb.z - dz * e - .4 * sn);'],
     ['map: prizeTex(p), transparent: true,', 'map: prizeTex(p), toneMapped: false, transparent: true,'],

@@ -56,3 +56,14 @@ Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo �
 - Bảng tên: ui.css (.top .hd), phông Baloo 2 để trong repo (title-*.woff2).
 - Chọn nắp: dem.js, 5 giây, tích tắc, nhạc đua vẫn chạy; hết giờ tự mở nắp ngẫu nhiên (quà vẫn theo tỷ lệ admin). Nối qua shuffle.js.
 - Đã thử giả lập: nhánh hết giờ → mở nắp → màn nhập hóa đơn. Chưa thử tự bấm chọn sau thay đổi này, chưa nghe âm thanh.
+
+## Phiên 15/12/2026 (chiều) – thân dính bàn, chậu lớn, trang trí Tết
+- NGUYÊN NHÂN thân cọp dính bàn: dz .55 đẩy thân cọp (z -0,9) đúng mép sau mặt bàn (z0 -0,95). Đã sửa: dời cả BÀN và 5 NẮP tới trước 0,45 (shuffle.js, mảng P: p z +.45, z0 -.5, z1 1.45), dz về .1 (start.js + shuffle.js). Khoảng cách thân → nắp, độ với tay giữ nguyên nên tay không phải kéo dài.
+- `deco.js` (mới, nạp trước tet3d.js, tet3d.js build() gọi HTDeco.init/build/frame): HTDeco.pot(r) chậu gốm đỏ hoa văn sen vàng + đế son + đồng xu; câu đối 2 bên (chữ Việt, không chữ Hán); 2 dây pháo; dây đèn lồng nhỏ + đèn nháy; 2 chậu quất. Hỏng phần nào chỉ bỏ phần đó.
+- start.js: chậu cây anh đào dùng HTDeco.pot (r = cao cây × .12) và nâng gốc cây lên mặt đất trong chậu. tet3d.js tree(): chậu cây mai cũng dùng HTDeco.pot.
+- Đã chụp thử Chromium giả lập 1100x620 và 390x800 (three r128 cài từ npm, API Apps Script giả lập). Tải được cọp thật từ luutru bị chặn trong môi trường thử nên chỉ thấy cọp dự phòng 2D: CHƯA nhìn được thân/tay cọp thật sau khi dời bàn, cần xem trên điện thoại.
+- Google Sheets: config.js đã có link /exec; Code.gs lưu ảnh tối đa 45.000 ký tự (giới hạn ô 50.000), admin tự thu nhỏ ảnh dưới 44.000. Chưa thử lưu ảnh thật qua admin.
+- Việc nên làm tiếp: xem tay khi tráo trên điện thoại (nếu tay còn sát thân, tăng vị trí tay hoặc cho thân chồm tới theo z trong paws.js body()); chỉnh vị trí/kích thước trang trí trong deco.js build().
+
+## QUY TẮC (chép nguyên văn vào mọi bản bàn giao)
+For the 9 Sạch monthly-archive project (and any long multi-session build): after EVERY reply, attach an updated handoff .md so a fresh session with no memory can continue exactly and in detail; if there isn't room to finish everything, send the handoff first; copy this rule verbatim into every handoff.

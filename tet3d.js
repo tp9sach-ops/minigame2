@@ -96,8 +96,12 @@
   function tree(kind, x, z, h) {
     var g = new TH.Group(), mai = kind === 'mai', col = mai ? 0xffd21a : 0xff8fb8, em = mai ? 0x8a5a00 : 0x8a1a4a;
     var bark = mat({ color: 0x4a2a16, roughness: .9 }), pot = mat({ color: 0xb3121f, roughness: .5, metalness: .1 }), goldM = mat({ color: 0xf6c21a, metalness: .7, roughness: .3 });
-    var p1 = new TH.Mesh(new TH.CylinderGeometry(.5, .36, .6, 24), pot); p1.position.y = .3; g.add(p1);
-    var p2 = new TH.Mesh(new TH.TorusGeometry(.5, .04, 8, 24), goldM); p2.rotation.x = Math.PI / 2; p2.position.y = .58; g.add(p2);
+    var by = .55;
+    if (window.HTDeco && window.HTDeco.pot) { var pp = window.HTDeco.pot(.72); g.add(pp); by = pp.userData.top; }
+    else {
+      var p1 = new TH.Mesh(new TH.CylinderGeometry(.5, .36, .6, 24), pot); p1.position.y = .3; g.add(p1);
+      var p2 = new TH.Mesh(new TH.TorusGeometry(.5, .04, 8, 24), goldM); p2.rotation.x = Math.PI / 2; p2.position.y = .58; g.add(p2);
+    }
     var pts = [], tips = [];
     function branch(a, b, c, r, depth) {
       var cu = new TH.QuadraticBezierCurve3(a, b, c); g.add(new TH.Mesh(new TH.TubeGeometry(cu, 10, r, 6, false), bark));
@@ -105,7 +109,7 @@
       var n = depth === 2 ? 3 : 2;
       for (var i = 0; i < n; i++) { var dir = new TH.Vector3(rnd(-1, 1), rnd(.5, 1), rnd(-.5, .5)).normalize().multiplyScalar(rnd(.55, .9) * (depth === 2 ? 1 : .8)); var e = c.clone().add(dir); branch(c, c.clone().add(dir.clone().multiplyScalar(.5)).add(new TH.Vector3(rnd(-.15, .15), rnd(0, .2), 0)), e, r * .62, depth - 1); }
     }
-    branch(new TH.Vector3(0, .55, 0), new TH.Vector3(rnd(-.25, .25), 1.1, 0), new TH.Vector3(rnd(-.2, .2), 1.9, 0), .1, 2);
+    branch(new TH.Vector3(0, by - .05, 0), new TH.Vector3(rnd(-.25, .25), by + .55, 0), new TH.Vector3(rnd(-.2, .2), by + 1.35, 0), .1, 2);
     var N = 520, im = new TH.InstancedMesh(flowerGeo(.11), mat({ color: col, emissive: em, emissiveIntensity: .55, roughness: .6, side: TH.DoubleSide }), N), ro = new TH.Quaternion(), eu = new TH.Euler(), one = new TH.Vector3(), m4 = new TH.Matrix4(), i, t;
     for (i = 0; i < N; i++) { t = tips[i % tips.length]; var v = new TH.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(rnd(.1, .8)); eu.set(rnd(-.7, .4), rnd(-.7, .7), rnd(0, 6.283)); ro.setFromEuler(eu); one.setScalar(rnd(.7, 1.3)); m4.compose(v.add(t), ro, one); im.setMatrixAt(i, m4); }
     g.add(im);
@@ -152,12 +156,14 @@
     var t = new TH.CanvasTexture(c); t.wrapS = t.wrapT = TH.RepeatWrapping; t.repeat.set(14, 14); t.anisotropy = 4; return t;
   }
   function build() {
+    if (window.HTDeco) window.HTDeco.init(TH, S);
     wall = new TH.Mesh(new TH.PlaneGeometry(56, 28), new TH.MeshBasicMaterial({ map: wallTex(), fog: false, toneMapped: false })); wall.position.set(0, 6, -9); S.add(wall);
     if (floorM) { floorM.material.map = floorTex(); floorM.material.color.set(0x8c7f78); floorM.material.needsUpdate = true; }
     tree('mai', -3.7, -3.4, 3.6); tree('mai', 3.7, -3.4, 3.6);
     /* anh đào: một cây lớn ngay sau lưng cọp, hai cây nhỏ hai bên */
     if (window.HTSakura) [[0, -5.4, 8.2, .5], [.2, -5.7, 7.6, 3.6], [-5.6, -6.2, 6.2, 2.1], [5.6, -6.2, 6.2, 4]].forEach(function (p) { var t = window.HTSakura.make(TH, p[2]); t.position.set(p[0], -1.4, p[1]); t.rotation.y = p[3]; S.add(t); trees.push(t); });
     [[-2.4, 3.9, 1], [2.4, 3.9, 1], [-5.2, 3.6, 1.15], [5.2, 3.6, 1.15], [0, 4.6, .9], [-3.8, 4.4, .8], [3.8, 4.4, .8]].forEach(function (p, i) { lantern(p[0], p[1], -5 - (i % 2), p[2]); });
+    if (window.HTDeco) window.HTDeco.build();
     ready = true;
   }
   window.HTTet = {
@@ -167,6 +173,7 @@
       try {
         lanterns.forEach(function (l) { l.rotation.z = Math.sin(tm * 1.2 + l.userData.s) * .07; });
         trees.forEach(function (t, i) { t.rotation.z = Math.sin(tm * .8 + i) * .012; });
+        if (window.HTDeco) window.HTDeco.frame(dt, tm);
         if (hatTried < 99) placeHat(dt);
       } catch (e) { hatTried = 99; }
     }
