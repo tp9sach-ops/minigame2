@@ -1,3 +1,33 @@
+/* Cửa hàng 9 Sạch + Tách Hoa: nạp NGUYÊN code của tp9sach-ops/duanchuaon (ghim 1 commit) rồi đổi sang script thường cho three r128.
+   Nạp lỗi thì chỉ thiếu 2 tiệm, game vẫn chạy. */
+window.HTStores = { build: function (THREE) {
+  var SHA = 'ea4c5a3f3c076e4149cc127107d5711833c07c0b', REPO = 'tp9sach-ops/duanchuaon';
+  var out = { nine: new THREE.Group(), tachhoa: new THREE.Group(), gap: 10.5 };
+  function get(p) {
+    function f(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.text(); }); }
+    return f('https://cdn.jsdelivr.net/gh/' + REPO + '@' + SHA + '/' + p).catch(function () { return f('https://raw.githubusercontent.com/' + REPO + '/' + SHA + '/' + p); });
+  }
+  function cut(s, a, b) { var i = s.indexOf(a), j = s.indexOf(b, i); if (i < 0 || j < 0) throw new Error('thiếu ' + a); return s.slice(i, j + b.length).replace(/^export /, ''); }
+  function strip(s) {
+    return s.replace(/^import .*$/gm, '').replace(/^export /gm, '').replace(/^const LOGO_URL = .*$/m, '')
+      .replace('LOGO = new Image();', "LOGO = new Image(); LOGO.crossOrigin = 'anonymous';")
+      .replace(/document\.fonts\?\.ready\?\.then\(paint\); document\.fonts\?\.load\?\.\(('[^']*')\)/, 'document.fonts.ready.then(paint); document.fonts.load($1)');
+  }
+  Promise.all(['js/util.js', 'js/scene/textures.js', 'js/world/outside.js', 'js/scene/store9sach.js', 'js/scene/tachhoa.js'].map(get)).then(function (s) {
+    var code = "var TAU = Math.PI * 2, LOGO_URL = 'https://tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp';\n" +
+      'function cvs(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }\n' +
+      cut(s[0], 'export function mulberry32', '\n}') + '\n' + cut(s[1], 'const tex = (canvas', '\n};') + '\n' + cut(s[1], 'export function villageTileTexture', '\n}') + '\n' +
+      cut(s[2], 'export const STORE_9SACH', '\n};') + '\n' + cut(s[2], 'export const STORE_TACHHOA', '\n};') + '\n' +
+      'var a = (function (S) {\n' + strip(s[3]) + '\nreturn buildStore9Sach(); })(STORE_9SACH);\n' +
+      'var b = (function (S) {\n' + strip(s[4]) + '\nreturn buildTachHoa(); })(STORE_TACHHOA);\nreturn [a, b];';
+    new Function('THREE', code)(THREE).forEach(function (g, i) {
+      g.position.set(0, 0, 0);
+      g.traverse(function (m) { var mm = m.material; if (mm && mm.isMeshStandardMaterial && mm.emissive.getHex()) mm.emissiveIntensity *= .6; });
+      (i ? out.tachhoa : out.nine).add(g);
+    });
+  }).catch(function (e) { console.warn('Không nạp được cửa hàng', e); });
+  return out;
+} };
 /* CẢNH MỞ ĐẦU: hoa anh đào 3D rơi nhẹ + nút BẮT ĐẦU -> bấm thì máy quay bay dọc đường làng Tết, rẽ vào cửa hàng 9 Sạch (~3 giây),
    rồi lóe sáng chuyển sang bàn tráo ly có cọp đang chờ.
    Nối vào game.js qua shuffle.js:
@@ -6,7 +36,7 @@
      HTIntro.play()                        Promise, xong sau ~3 giây khi máy quay vào tới trong cửa hàng
    Hỏng chỗ nào thì bỏ qua: game vẫn chạy bình thường. Kiểm thử: HTIntro.seek(0..1), HTIntro.state(). */
 (function () {
-  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.1;
+  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.3;
   var live = [], logoImg = null, logoOK = false, trees = [], lants = [], lantMesh = null, petals = [], cw = 0, ch = 0;
   var LOGO = 'https://tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp';
   var GREEN = '#1b6f3a', YELLOW = '#f6c211', ORANGE = '#f2a31b', RED = '#d8262c';
@@ -114,7 +144,7 @@
     return g;
   }
   function placeRow() {
-    var skipR = [-23, -11.4], skipL = [-13.6, -2.4];
+    var skipR = [SZ - 6, TZ2 + 4.6], skipL = [SZ - 8, SZ + 11];
     [-1, 1].forEach(function (s) {
       var cur = 14, k = 0, skip = s > 0 ? skipR : skipL;
       while (cur > -58) {
@@ -129,78 +159,18 @@
     });
   }
 
-  /* ---------------- Tách Hoa (cửa hàng xanh bên kia đường) ---------------- */
-  function tachhoa() {
-    var g = townhouse(8.4, 2, '#fff6e6', '#0b4fc4', 'Tách Hoa', { band: 1.5, motto: 'Một tách trà · Một chút hương hoa', it: true });
-    return g;
-  }
-
-  /* ---------------- cửa hàng Bánh Sầu Riêng 9 Sạch ---------------- */
-  function shelfTex() {
-    return ctex(900, 330, function (x, w, h) {
-      var i, j; x.fillStyle = '#fff6df'; x.fillRect(0, 0, w, h);
-      var cols = [YELLOW, '#3e9b2a', ORANGE, '#fffbe8', RED];
-      for (j = 0; j < 3; j++) {
-        var by = 26 + j * 104; x.fillStyle = '#9b6a3a'; x.fillRect(0, by + 80, w, 14); x.fillStyle = '#7a4f28'; x.fillRect(0, by + 92, w, 4);
-        for (i = 0; i < 17; i++) { var bw = 44 + (i * 7 + j * 3) % 14, bx = 8 + i * 52; x.fillStyle = cols[(i + j * 2) % cols.length]; rr(x, bx, by + 22, bw, 58, 5); x.fill(); x.fillStyle = 'rgba(255,255,255,.5)'; x.beginPath(); x.arc(bx + bw / 2, by + 50, 13, 0, 6.283); x.fill(); x.fillStyle = 'rgba(0,0,0,.14)'; x.fillRect(bx, by + 70, bw, 10); }
-      }
-    });
-  }
-  function backTex() {
-    return ctex(1000, 400, function (x, w, h) {
-      var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2e9a4a'); g.addColorStop(1, '#1b6f3a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-      x.fillStyle = 'rgba(255,255,255,.08)'; x.beginPath(); x.arc(w * .8, h * .3, 220, 0, 6.283); x.fill();
-      logoAt(x, 330, 195, 100); txt(x, 'Bánh Sầu Riêng', 700, 165, FONT(800, 74), '#fff', 480); txt(x, 'Sạch là chính - ngon là mười', 700, 240, FONT(700, 34), '#ffe45a', 480);
-      x.fillStyle = YELLOW; x.fillRect(0, h - 40, w, 40);
-    });
-  }
-  function signTex() {
-    return ctex(1400, 330, function (x, w, h) {
-      var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2fa24c'); g.addColorStop(1, '#1b6f3a'); x.fillStyle = g; rr(x, 6, 6, w - 12, h - 12, 26); x.fill();
-      x.strokeStyle = '#fff3cf'; x.lineWidth = 10; rr(x, 14, 14, w - 28, h - 28, 22); x.stroke();
-      logoAt(x, 190, h / 2, 118); otxt(x, 'Bánh Sầu Riêng', 800, 128, FONT(900, 134), '#fff', '#12522a', 12, 920); txt(x, 'Chi nhánh Cần Thơ', 800, 250, FONT(800, 66), '#ffe45a', 900);
-    });
-  }
-  function bannerTex(a, b) {
-    return ctex(1400, 120, function (x, w, h) { var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#e8262c'); g.addColorStop(1, '#a8101c'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd54a'; x.fillRect(0, 0, w, 8); x.fillRect(0, h - 8, w, 8); txt(x, a, w / 2, h / 2 + 2, FONT(900, 70), '#fff3b0', w * .94); });
-  }
-  function store9() {
-    var g = new TH.Group(), W = 9.6, D = 9, H = GH + 3.7, i;
-    /* khối tầng trên + mái */
-    box(g, W, H - GH, D, lam(0xf6ecd2), 0, (GH + H) / 2, -D / 2); box(g, W + .3, .5, D + .3, lam(0xdcc8a0), 0, H + .25, -D / 2);
-    /* mặt tiền tầng trệt: hai trụ, kính, bệ vàng, cửa trống ở giữa */
-    var pil = lam(0xf4e8c8), glass = bas(null, { color: 0xcfeef7, transparent: true, opacity: .22, depthWrite: false }), gold = lam(0xf6c21a, { emissive: 0x6a4600 });
-    box(g, .5, GH, .5, pil, -W / 2 + .25, GH / 2, .1); box(g, .5, GH, .5, pil, W / 2 - .25, GH / 2, .1);
-    [-1, 1].forEach(function (s) {
-      var gw = W / 2 - .5 - 1.5; pln(g, gw, GH - .5 - .9, glass, s * (1.5 + gw / 2), .9 + (GH - 1.4) / 2, .05);
-      box(g, gw, .9, .3, lam(YELLOW), s * (1.5 + gw / 2), .45, .1); box(g, .08, GH - 1.4, .08, gold, s * (1.5 + gw / 2), .9 + (GH - 1.4) / 2, .08);
-      box(g, .14, GH - .5, .2, gold, s * 1.5, (GH - .5) / 2, .1);
-    });
-    pln(g, W, .5, bas(bannerTex('CHÚC MỪNG NĂM MỚI · TƯNG BỪNG KHAI XUÂN')), 0, GH + 1.5 + .3, .06).scale.set(1, 1, 1);
-    pln(g, W - .2, 1.5, bas(signTex()), 0, GH + .75, .08);
-    pln(g, W, .5, bas(ctex(1400, 70, function (x, w, h) { x.fillStyle = ORANGE; x.fillRect(0, 0, w, h); txt(x, 'Sạch là chính - ngon là mười', w / 2, h / 2 + 2, FONT(800, 44), '#1d5a30', w * .8); })), 0, GH - .25, .08);
-    var uw = ctex(960, 160, function (x, w, h) { x.fillStyle = '#f6ecd2'; x.fillRect(0, 0, w, h); for (var k = 0; k < 4; k++) { var cx = w * (k + .5) / 4; x.fillStyle = '#fff'; rr(x, cx - 90, 14, 180, 134, 8); x.fill(); var gg = x.createLinearGradient(0, 14, 0, 148); gg.addColorStop(0, '#bfe0ee'); gg.addColorStop(1, '#7fb0c8'); x.fillStyle = gg; rr(x, cx - 78, 26, 156, 110, 6); x.fill(); x.fillStyle = 'rgba(216,38,44,.9)'; x.fillRect(cx - 78, 26, 156, 28); } });
-    pln(g, W, 1.45, bas(uw), 0, GH + 2.1 + .75, .08);
-    /* nội thất */
-    var tile = ctex(256, 256, function (x, w, h) { x.fillStyle = '#f6e4c4'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(160,110,60,.35)'; x.lineWidth = 3; x.strokeRect(0, 0, w / 2, h / 2); x.strokeRect(w / 2, h / 2, w / 2, h / 2); x.fillStyle = '#f0d3a2'; x.fillRect(w / 2, 0, w / 2, h / 2); x.fillRect(0, h / 2, w / 2, h / 2); });
-    tile.wrapS = tile.wrapT = TH.RepeatWrapping; tile.repeat.set(W / 1.6, D / 1.6);
-    pln(g, W, D, bas(tile), 0, .03, -D / 2, 0, -Math.PI / 2);
-    pln(g, W, D, bas(null, { color: 0xfff0d6, side: TH.DoubleSide }), 0, GH - .03, -D / 2, 0, Math.PI / 2);
-    for (i = -1; i <= 1; i++) pln(g, 1.8, .5, bas(null, { color: 0xffffff, side: TH.DoubleSide }), i * 3.0, GH - .06, -D / 2 - 1, 0, Math.PI / 2);
-    var sh = shelfTex(); pln(g, D, 3.3, bas(sh), -W / 2 + .02, 1.7, -D / 2, Math.PI / 2); pln(g, D, 3.3, bas(sh), W / 2 - .02, 1.7, -D / 2, -Math.PI / 2);
-    pln(g, W, 3.9, bas(backTex()), 0, 1.95, -D + .02);
-    /* quầy bánh + bàn trưng bày */
-    box(g, 3.2, 1.0, 1.1, lam(0xfff6df), -2.4, .5, -6.9); box(g, 3.2, .06, 1.1, bas(null, { color: 0xcfeef7, transparent: true, opacity: .5 }), -2.4, 1.2, -6.9);
-    var cols = [YELLOW, '#3e9b2a', ORANGE, '#fffbe8', RED];
-    for (i = 0; i < 8; i++) box(g, .5, .22, .38, lam(new TH.Color(cols[i % 5])), -3.6 + (i % 4) * .8, 1.0 + .1 + Math.floor(i / 4) * .0, -6.9 + (i < 4 ? -.18 : .2));
-    box(g, 1.8, .8, 1.8, lam(0xfff6df), 2.6, .4, -4.8); for (i = 0; i < 5; i++) box(g, .5, .24, .4, lam(new TH.Color(cols[i])), 2.2 + (i % 3) * .45, .9 + (i > 2 ? .24 : 0), -4.8 + (i > 2 ? .1 : 0));
-    var lt = new TH.PointLight(0xffe0b0, 1.0, 15); lt.position.set(0, 3, -4.5); g.add(lt);
-    return g;
+  /* ---------------- Cửa hàng 9 Sạch + Tách Hoa (dựng bằng stores.js, lấy từ duanchuaon) ---------------- */
+  var SX = 9.3, SZ = -22, TZ2 = SZ + 10.5;   /* mặt tiền lùi vào để có sân gạch và đồ trước cửa như bản gốc */
+  function stores() {
+    var st = window.HTStores.build(TH); TZ2 = SZ + st.gap;
+    st.nine.position.set(SX, .13, SZ); st.tachhoa.position.set(SX, .13, TZ2);
+    V.add(st.nine); V.add(st.tachhoa);
+    var lt = new TH.PointLight(0xffe0b0, .7, 14); lt.position.set(SX + 4.5, 3, SZ); V.add(lt);
   }
 
   /* ---------------- biển chúc, cổng làng, dây đèn ---------------- */
   function strings() {
-    var zs = [4, -3.5, -10, -24, -31, -38, -46], pts;
+    var zs = [4, -3.5, -40, -46], pts;
     zs.forEach(function (z) {
       var a = new TH.Vector3(-FRONT + .3, 6.4, z), b = new TH.Vector3(FRONT - .3, 6.4, z), mid = a.clone().lerp(b, .5); mid.y -= .7;
       var cu = new TH.QuadraticBezierCurve3(a, mid.clone().setY(mid.y - .7), b);
@@ -210,7 +180,7 @@
   }
   function banner() {
     var m = bas(ctex(1400, 200, function (x, w, h) { var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#e8262c'); g.addColorStop(1, '#a8101c'); x.fillStyle = g; rr(x, 4, 4, w - 8, h - 8, 18); x.fill(); x.strokeStyle = '#ffd54a'; x.lineWidth = 8; rr(x, 14, 14, w - 28, h - 28, 12); x.stroke(); txt(x, 'CHÚC MỪNG NĂM MỚI', w / 2, h / 2 + 4, FONT(900, 112), '#ffe45a', w * .86); }), { side: TH.DoubleSide });
-    pln(V, 6.4, .92, m, 0, 5.5, -6.2);
+    pln(V, 6.4, .92, m, 0, 5.5, -40);
   }
   function gate() {
     var g = new TH.Group(), red = lam(0xc8102e, { emissive: 0x4a0008 }), gold = lam(0xf6c21a, { emissive: 0x6a4600 });
@@ -255,24 +225,19 @@
     camV = new TH.PerspectiveCamera(62, 1, .1, 200);
     V.add(new TH.HemisphereLight(0xfff4ee, 0xe3a894, 1.55)); var sun = new TH.DirectionalLight(0xfff0dc, 1.0); sun.position.set(-6, 14, 10); V.add(sun);
     ground(V);
+    stores();
     placeRow();
-    var th = tachhoa(); th.position.set(-FRONT, 0, -8); th.rotation.y = Math.PI / 2; V.add(th); addLantL(th, -3.4, GH - .4, .5, .8); addLantL(th, 3.4, GH - .4, .5, .8);
-    var s9 = store9(); s9.position.set(FRONT, 0, -17); s9.rotation.y = -Math.PI / 2; V.add(s9);
-    addLantL(s9, -2.6, GH - .6, .9, .85); addLantL(s9, 2.6, GH - .6, .9, .85); addLantL(s9, -4.3, GH + .1, .9, .8); addLantL(s9, 4.3, GH + .1, .9, .8);
-    /* mai trước và trong cửa hàng */
-    [[-4.2, 1.5], [4.2, 1.5]].forEach(function (p) { var m = window.HTBlossom.make(TH, { kind: 'mai', h: 2.4, pot: true, flowers: 80, clumps: 8 }); m.position.set(p[0], .16, p[1]); s9.add(m); trees.push(m); });
-    [[-3.6, -1.4], [3.6, -1.4]].forEach(function (p) { var m = window.HTBlossom.make(TH, { kind: 'mai', h: 2.6, pot: true, flowers: 60, clumps: 8 }); m.position.set(p[0], 0, p[1]); s9.add(m); });
     /* hàng anh đào hai bên đường */
     var z, side;
     for (z = 11; z > -58; z -= 5.6) for (side = -1; side <= 1; side += 2) {
       var zz = z + (side > 0 ? 0 : -2.8);
-      if (side > 0 && Math.abs(zz + 17) < 4.2) continue; if (side < 0 && Math.abs(zz + 8) < 3.6) continue;
+      if (side > 0 && zz > SZ - 6 && zz < TZ2 + 7) continue; if (side < 0 && zz > SZ - 9 && zz < SZ + 14) continue;
       var near = zz > -26, kind = (Math.round(zz) % 3 === 0 && !near) ? 'mai' : 'dao';
       var t = window.HTBlossom.make(TH, { kind: kind, h: rnd(5.6, 6.6), flowers: near ? 200 : 50, clumps: near ? 13 : 9 });
       t.position.set(side * (ROAD + .55), .16, zz); t.rotation.y = rnd(0, 6.28); V.add(t); trees.push(t);
     }
     /* cành hoa lớn sát máy quay (màn đầu): chỉ có tán, không thân */
-    [[-1.9, 4.1, 5.0, 3.6], [2.1, 4.6, 3.6, 3.8], [.2, 5.6, 1.4, 3.4], [-3.0, 3.0, -1.5, 3.0], [3.1, 3.2, -3.5, 3.0]].forEach(function (p, i) {
+    [[-1.9, 4.1, 5.0, 3.6], [2.1, 4.6, 3.6, 3.8], [.2, 5.6, 1.4, 3.4], [-3.0, 3.0, -1.5, 3.0]].forEach(function (p, i) {
       var c = window.HTBlossom.make(TH, { kind: 'dao', h: p[3], crownOnly: true, flowers: 160, clumps: 11 }); c.position.set(p[0], p[1], p[2]); V.add(c); trees.push(c);
     });
     strings(); banner(); gate(); buildLants(); makePetals(380, .26, false); makePetals(34, .62, true);
@@ -285,12 +250,13 @@
   }
 
   /* ---------------- máy quay ---------------- */
-  var curP = null, curL = null;
+  var curP = null, curL = null, curW = false;
   function V3(a) { return new TH.Vector3(a[0], a[1], a[2]); }
   function aim(u) {
-    if (!curP) {
-      curP = new TH.CatmullRomCurve3([[.2, 1.55, 8.5], [-.5, 1.6, -2], [-.2, 1.6, -10.5], [2.8, 1.6, -16.0], [6.4, 1.55, -17], [8.4, 1.6, -17]].map(V3), false, 'centripetal');
-      curL = new TH.CatmullRomCurve3([[.8, 2.9, -22], [3, 2.7, -17], [6, 2.6, -17], [10.5, 2.3, -17], [14, 1.9, -17], [14.8, 1.7, -17]].map(V3), false, 'centripetal');
+    if (!curP || curW !== (camV.aspect > 1.1)) {
+      curW = camV.aspect > 1.1; var wx = curW ? -1.6 : 0, wz = curW ? 2.8 : 0;   /* màn ngang: lùi ra và nhìn lệch phải để thấy cả Tách Hoa */
+      curP = new TH.CatmullRomCurve3([[.2, 1.55, 8.5], [-1.4, 2.2, -8], [-4.6 + wx, 3.0, SZ + 3.5 + wz / 2], [-1.0, 2.6, SZ + 1], [7.4, 1.7, SZ], [12.6, 1.6, SZ]].map(V3), false, 'centripetal');
+      curL = new TH.CatmullRomCurve3([[.8, 2.9, -22], [6, 3.4, SZ + 3], [SX, 5.0, SZ + 2.2 + wz], [SX, 4.2, SZ + wz / 3], [SX + 7, 2.0, SZ], [SX + 9, 1.7, SZ]].map(V3), false, 'centripetal');
     }
     var e = u * .7 + u * u * (3 - 2 * u) * .3, p = curP.getPoint(e), l = curL.getPoint(e), walk = u > 0 ? Math.min(1, u * 8) : 0;
     p.y += Math.sin(tm * 9) * .02 * walk; if (u <= 0) { p.x += Math.sin(tm * .45) * .22; p.y += Math.sin(tm * .6) * .06; l.x += Math.sin(tm * .35) * .6; l.y += Math.sin(tm * .5) * .12; }
