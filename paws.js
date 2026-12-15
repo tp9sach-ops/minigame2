@@ -36,7 +36,7 @@
   }
   function goal(p) {
     if (p.slot) { var s = p.slot; /* bàn tay ở trên núm và chếch ra ngoài, để nắp (vẽ đè lên cọp) không che mất tay */
-      return new TH.Vector3(s.g.position.x + p.side * .16, s.g.position.y + (s.lift.position.y + .93) * LID + .62, s.g.position.z + .42); }
+      return new TH.Vector3(s.g.position.x + p.side * .34, s.g.position.y + (s.lift.position.y + .93) * LID + .2, s.g.position.z + .75); }
     var b = bones(p), h = b ? wp(b.up) : new TH.Vector3(p.side, 1.6, -1.8); return h.add(new TH.Vector3(p.side * .35, -.55, .65));
   }
   function show() {
