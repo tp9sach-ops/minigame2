@@ -2,5 +2,5 @@
 window.HTL = {
   API: '',
   /* Tài nguyên cọp/nhạc: ưu tiên bản đã chép vào repo này, thiếu thì lấy từ GitHub Pages của luutru (chỉ đọc) */
-  ROOTS: ['', 'https://tp9sach-ops.github.io/luutru/']
+  ROOTS: ['https://tp9sach-ops.github.io/luutru/', '']
 };

@@ -1,4 +1,13 @@
 /* Nối tay hổ (paws.js) vào game.js bằng tìm-và-thay lúc chạy. Hụt một chỗ thì chạy game.js gốc. */
+/* Nút BẮT ĐẦU TRÁO: cọp mở nắp xong thì chờ người chơi nhìn kỹ quà, bấm nút mới đậy nắp và tráo. */
+window.HTReady = function () {
+  return new Promise(function (ok) {
+    var d = document.createElement('div'); d.className = 'card'; d.style.zIndex = 8;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '🔀 BẮT ĐẦU TRÁO';
+    d.appendChild(b); document.body.appendChild(d);
+    b.addEventListener('click', function () { d.remove(); ok(); }, { once: true });
+  });
+};
 (function () {
   var SRC = 'game.js?v=6';
   var P = [
@@ -10,6 +19,7 @@
     ['tgt.set(0, .5, zc - .2);', 'tgt.set(0, asp < 1.1 ? 1.3 : 2.05, zc - .4);'],
     ['S.add(tg.g); } catch', 'tg.g.scale.setScalar(1.9); S.add(tg.g); } catch'],
     ['g.add(s.sprite); S.add(g); return s;', 'g.add(s.sprite); g.scale.setScalar(.62); S.add(g); return s;'],
+    ['await sleep(2800); msg(\'Cọp đậy nắp lại…\');', 'msg(\'Nhìn kỹ từng quà – sẵn sàng thì bấm nút!\', true); await window.HTReady(); msg(\'Cọp đậy nắp lại…\');'],
     ['await liftAll(0); await sleep(350);', 'await window.HTPaw.cover(); await sleep(250);'],
     ['var steps = LG.plan(5, cfg.swaps || 16, 1.0, .24);', 'var steps = window.HTPaw.plan(LG, cfg.swaps || 16);'],
     ['setTiger({ k: .25 + .7 * (1 - (st.dur - .24) / .76), lean: .12,', 'setTiger({ k: 0, lean: .12,'],
@@ -20,7 +30,8 @@
     ['0x1a3a2e, .85)', '0x1a3a2e, .65)'],
     ['snow(); requestAnimationFrame(frame);', 'window.HTPaw.init({ TH: TH, S: S, slots: slots, slotAt: slotAt, tiger: function () { return tg; } }); if (window.HTTet) window.HTTet.init({ TH: TH, S: S, R: R, cam: cam, floor: floor, tiger: function () { return tg; } }); snow(); requestAnimationFrame(frame);']
   ];
-  var go = document.getElementById('go');
+  var go = document.getElementById('go'), ld = document.getElementById('ld'), t0 = Date.now();
+  var wd = setInterval(function () { if (/BẮT/.test(go.textContent) || Date.now() - t0 > 40000) { clearInterval(wd); if (ld) { ld.classList.add('out'); setTimeout(function () { ld.remove(); }, 500); } } }, 120);
   go.disabled = true; go.textContent = 'Đang tải cọp…';
   function enter() { var g = document.getElementById('gate'); if (g) g.click(); }
   function plain() { var e = document.createElement('script'); e.src = SRC; e.onload = enter; document.body.appendChild(e); }

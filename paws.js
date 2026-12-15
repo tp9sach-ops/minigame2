@@ -63,11 +63,11 @@
       tx = Math.max(-1.6, Math.min(1.6, tx - (act.length === 1 ? act[0].side * .8 : 0)));
       ty = 0; tz = 0;
     }
-    var k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
-    tg.g.position.set(base.x + ax, base.y + ay, base.z + az);
+    var T = window.__T || {}, k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
+    tg.g.position.set(base.x + ax, base.y + ay, base.z + az + (T.dz === undefined ? -.22 : T.dz));
     tg.g.updateMatrixWorld(true);
     /* chồm tới bàn: chỉ XOAY xương; đầu xoay bù để mặt vẫn nhìn khách; chùm lông đỉnh đầu gập vào trong mũ */
-    var T = window.__T || {}; lean += ((act.length ? (T.lean || .6) : .1) - lean) * k;
+    lean += ((act.length ? (T.lean || .45) : .1) - lean) * k;
     tilt(tg, 'spine', lean); tilt(tg, 'head', -lean * .85);
   }
   var lean = 0;
