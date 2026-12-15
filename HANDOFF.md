@@ -49,3 +49,10 @@ Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo �
 - Nắp scale .57, hàng dọc cách nhau 1,36 (không chồng mép). Khi tráo một nắp vòng ra trước, một nắp vòng ra sau.
 - Chỉ tráo hai nắp cạnh nhau, không lặp cặp vừa tráo (paws.js plan). 16 nhịp .75→.17 giây, rồi 20 nhịp .15→.07 giây (FAST).
 - tet.js: bỏ sao, hoa, đồng xu emoji rơi; chỉ còn 10 lì xì và cánh hoa 3D.
+
+## Phiên 15/12/2026 – tay, cây anh đào, bảng tên, đếm 5 giây
+- Mất tay: khuỷu đưa ra ngoài/trước, bàn tay ở trên núm nắp, thân dịch tới ±2.15 (paws.js). Chỉ xoay xương và tịnh tiến thân.
+- Cây sau lưng cọp: sakura.js + sakura.bin + sakura-*.webp, chuyển từ model sakura_tree_01 (CC BY 4.0, ghi công trong README). Đặt trong tet3d.js build().
+- Bảng tên: ui.css (.top .hd), phông Baloo 2 để trong repo (title-*.woff2).
+- Chọn nắp: dem.js, 5 giây, tích tắc, nhạc đua vẫn chạy; hết giờ tự mở nắp ngẫu nhiên (quà vẫn theo tỷ lệ admin). Nối qua shuffle.js.
+- Đã thử giả lập: nhánh hết giờ → mở nắp → màn nhập hóa đơn. Chưa thử tự bấm chọn sau thay đổi này, chưa nghe âm thanh.

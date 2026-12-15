@@ -28,3 +28,7 @@ Dựng từ tài nguyên và cách vận hành của game Đua Cọp (repo `luut
 - Tỷ lệ là trọng số tùy ý; quà có tồn kho = 0 tự không ra. Kho chỉ trừ khi admin bấm **Trao quà**.
 - Mỗi số hóa đơn chơi 1 lần (admin có thể tắt yêu cầu hóa đơn). Không có SĐT thì khách nhập `999`.
 - Chạy test: `node tests/logic.test.js && node tests/api.test.js`.
+
+## Ghi công
+- Cây hoa anh đào: "Sakura Tree 01 - Low Poly Model" của Jogoss, giấy phép CC BY 4.0 (https://sketchfab.com/3d-models/sakura-tree-01-low-poly-model-147ae7d0d332456a99ec6195e9b0cd4f).
+- Phông bảng tên: Baloo 2 (SIL OFL).

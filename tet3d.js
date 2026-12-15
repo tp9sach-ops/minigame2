@@ -94,7 +94,6 @@
     return new TH.ShapeGeometry(sh, 6);
   }
   function tree(kind, x, z, h) {
-    if (kind === 'dao' && window.HTBlossom) { var bt = window.HTBlossom.make(TH, { kind: 'dao', h: h * 1.25, pot: true }); bt.position.set(x, -1.4, z); S.add(bt); trees.push(bt); return; }
     var g = new TH.Group(), mai = kind === 'mai', col = mai ? 0xffd21a : 0xff8fb8, em = mai ? 0x8a5a00 : 0x8a1a4a;
     var bark = mat({ color: 0x4a2a16, roughness: .9 }), pot = mat({ color: 0xb3121f, roughness: .5, metalness: .1 }), goldM = mat({ color: 0xf6c21a, metalness: .7, roughness: .3 });
     var p1 = new TH.Mesh(new TH.CylinderGeometry(.5, .36, .6, 24), pot); p1.position.y = .3; g.add(p1);
@@ -155,7 +154,9 @@
   function build() {
     wall = new TH.Mesh(new TH.PlaneGeometry(56, 28), new TH.MeshBasicMaterial({ map: wallTex(), fog: false, toneMapped: false })); wall.position.set(0, 6, -9); S.add(wall);
     if (floorM) { floorM.material.map = floorTex(); floorM.material.color.set(0x8c7f78); floorM.material.needsUpdate = true; }
-    tree('mai', -3.7, -3.4, 3.6); tree('dao', 3.7, -3.4, 3.6); tree('dao', -6.6, -5.2, 4.4); tree('mai', 6.6, -5.2, 4.4);
+    tree('mai', -3.7, -3.4, 3.6); tree('mai', 3.7, -3.4, 3.6);
+    /* anh đào: một cây lớn ngay sau lưng cọp, hai cây nhỏ hai bên */
+    if (window.HTSakura) [[0, -5.4, 8.2, .5], [.2, -5.7, 7.6, 3.6], [-5.6, -6.2, 6.2, 2.1], [5.6, -6.2, 6.2, 4]].forEach(function (p) { var t = window.HTSakura.make(TH, p[2]); t.position.set(p[0], -1.4, p[1]); t.rotation.y = p[3]; S.add(t); trees.push(t); });
     [[-2.4, 3.9, 1], [2.4, 3.9, 1], [-5.2, 3.6, 1.15], [5.2, 3.6, 1.15], [0, 4.6, .9], [-3.8, 4.4, .8], [3.8, 4.4, .8]].forEach(function (p, i) { lantern(p[0], p[1], -5 - (i % 2), p[2]); });
     ready = true;
   }

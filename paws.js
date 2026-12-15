@@ -1,6 +1,6 @@
 /* TAY HỔ: hai tay thật của cọp đưa tới núm nắp, đậy nắp rồi cầm nắp tráo. shuffle.js nối vào game.js. */
 (function () {
-  var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .62;
+  var G, TH, paws = [], on = false, mv = 0, MT = 1, done = null, LID = .57;
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   /* TAY THẬT CỦA CỌ P: chỉ XOAY xương bắt tay + cẳng tay (IK 2 khớp). Không scale, không vẽ tay giả,
      nên chiều dài và độ dày mọi bộ phận giữ nguyên 100%. Với không tới thì cả thân cọp dịch lại gần. */
@@ -26,7 +26,7 @@
     var S = wp(b.up), E = wp(b.fo), C = tip(p, b), l1 = S.distanceTo(E), l2 = E.distanceTo(C);
     var d = p.pos.clone().sub(S), L = Math.max(Math.abs(l1 - l2) + .01, Math.min(d.length(), l1 + l2 - .005)), dir = d.normalize();
     var T = S.clone().addScaledVector(dir, L), a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
-    var pole = new TH.Vector3(p.side, -.35, -.2); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
+    var pole = new TH.Vector3(p.side, -.1, .55); pole.addScaledVector(dir, -pole.dot(dir)).normalize();
     var el = S.clone().addScaledVector(dir, a).addScaledVector(pole, h);
     aim(b.up, E.sub(S), el.clone().sub(S));
     var E2 = wp(b.fo); aim(b.fo, tip(p, b).sub(E2), T.sub(E2));
@@ -35,7 +35,8 @@
     b.up.updateMatrixWorld(true);
   }
   function goal(p) {
-    if (p.slot) { var s = p.slot; return new TH.Vector3(s.g.position.x, s.g.position.y + (s.lift.position.y + .93) * LID + .26, s.g.position.z + .12); }
+    if (p.slot) { var s = p.slot; /* bàn tay ở trên núm và chếch ra ngoài, để nắp (vẽ đè lên cọp) không che mất tay */
+      return new TH.Vector3(s.g.position.x + p.side * .16, s.g.position.y + (s.lift.position.y + .93) * LID + .62, s.g.position.z + .42); }
     var b = bones(p), h = b ? wp(b.up) : new TH.Vector3(p.side, 1.6, -1.8); return h.add(new TH.Vector3(p.side * .35, -.55, .65));
   }
   function show() {
@@ -60,7 +61,7 @@
     var tx = 0, ty = 0, tz = 0, act = on ? paws.filter(function (p) { return p.slot; }) : [];
     if (act.length) {
       act.forEach(function (p) { var g = goal(p); tx += g.x / act.length; ty += g.y / act.length; tz += p.slot.g.position.z / act.length; });
-      tx = Math.max(-1.6, Math.min(1.6, tx - (act.length === 1 ? act[0].side * .8 : 0)));
+      tx = Math.max(-2.15, Math.min(2.15, tx - (act.length === 1 ? act[0].side * .8 : 0)));
       ty = 0; tz = 0;
     }
     var T = window.__T || {}, k = Math.min(1, dt * 10); ax += (tx - ax) * k; ay += (ty - ay) * k; az += (tz - az) * k;
