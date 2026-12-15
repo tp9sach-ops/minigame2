@@ -87,6 +87,16 @@
       paws.forEach(function (p) { if (on) p.pos.lerpVectors(p.from, goal(p), e); solve(p); });
       if (u >= 1 && done) { var r = done; done = null; r(); }
     },
+    /* mở nắp: từng cặp, tay nắm núm rồi nhấc lên */
+    open: async function () {
+      var groups = [[0, 1], [2, 3], [4]];
+      for (var i = 0; i < groups.length; i++) {
+        var l = groups[i].map(G.slotAt);
+        await move(l, .26);
+        l.forEach(function (s) { s.lt = 1; });
+        await wait(380);
+      }
+    },
     /* đậy nắp: từng cặp, tay nắm núm nắp đang mở rồi ấn xuống */
     cover: async function () {
       var groups = [[0, 1], [2, 3], [4]];
@@ -97,7 +107,8 @@
         await wait(520);
       }
     },
-    grab: function (pair, dur) { return move(pair.map(G.slotAt), Math.min(.22, dur * .35)); },
+    /* nhịp nhanh thì không chờ tay tới nơi, tay đuổi theo trong lúc nắp chạy */
+    grab: function (pair, dur) { var p = move(pair.map(G.slotAt), Math.min(.22, dur * .35)); return dur < .2 ? Promise.resolve() : p; },
     release: async function () {
       if (!on) return;
       paws.forEach(function (p) { p.slot = null; p.from.copy(p.pos); });
@@ -105,19 +116,13 @@
       await wait(340);
       on = false;
     },
-    /* chậm -> nhanh, rồi thêm một tràng tráo cực nhanh ở cuối */
+    /* chậm -> nhanh, cuối là một tràng cực nhanh. Chỉ tráo hai nắp cạnh nhau (tay không dãn, nắp không đụng nắp thứ ba),
+       không lặp lại cặp vừa tráo. */
     plan: function (LG, n) {
-      /* tay cọp không dãn dài nên chỉ tráo hai nắp gần nhau (cách tối đa 1 nắp) */
-      function near(pr) { var a = pr[0], b = pr[1]; if (Math.abs(a - b) > 2) b = a + (b > a ? 1 + Math.floor(Math.random() * 2) : -1 - Math.floor(Math.random() * 2)); return [a, b]; }
-      var steps = LG.plan(5, n, .85, .2).map(function (s) { return { dur: s.dur, pairs: [near(s.pairs[0])] }; });
-      var last = steps[steps.length - 1].pairs[0];
-      for (var k = 0; k < 12; k++) {
-        var a, b;
-        do { a = Math.floor(Math.random() * 5); b = Math.floor(Math.random() * 5); if (Math.abs(a - b) > 2) b = a + (b > a ? 1 : -1); }
-        while (a === b || (Math.min(a, b) === Math.min(last[0], last[1]) && Math.max(a, b) === Math.max(last[0], last[1])));
-        last = [a, b];
-        steps.push({ dur: Math.max(.09, .17 - k * .012), pairs: [last] });
-      }
+      var last = -1, FAST = 20;
+      function pair() { var a; do { a = Math.floor(Math.random() * 4); } while (a === last); last = a; return [[a, a + 1]]; }
+      var steps = LG.plan(5, n, .75, .17).map(function (s) { return { dur: s.dur, pairs: pair() }; });
+      for (var k = 0; k < FAST; k++) steps.push({ dur: Math.max(.07, .15 - k * .006), pairs: pair() });
       return steps;
     }
   };

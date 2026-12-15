@@ -42,3 +42,10 @@ Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo �
 - Sửa theo video: nắp gần cọp hơn (z -.4 đến -.55), tay không chìm vào ngực (window.__T lean .4, dz .3 trong shuffle.js), mũ che kín trán (HAT_Y .85, HAT_S 1.02), bỏ emoji trên nút và chữ thông báo.
 - 3 file glb cây anh đào bạn gửi (sakura_tree_01 low poly 2,2MB; cherry_blossoms 20MB / 675 nghìn tam giác) chưa dùng trực tiếp vì quá nặng cho điện thoại; cây trong game dựng bằng code theo phong cách low-poly đó. Nếu muốn dùng đúng model sakura_tree_01 thì cần GLTFLoader + đưa file lên repo (2,2MB).
 - Đã chụp thử trên Chromium giả lập 390x700 và 1100x620; chưa thử iPhone/Zalo thật, chưa nghe nhạc.
+
+## Phiên 15/12/2026 – mục 2-4 (đã xong) + bỏ sao/hoa rơi
+- Vào bàn: cọp đứng yên, nắp đang đậy, không nhảy. Bấm BẮT ĐẦU TRÁO: cọp dùng tay mở nắp (HTPaw.open) → cho xem 1,6 giây → đậy → tráo.
+- Nắp, dĩa, quà ở cảnh riêng vẽ SAU cọp (shuffle.js HTTopScene/HTTopRender) nên thân, áo, tay không che được. Đừng S.add() nắp trở lại.
+- Nắp scale .57, hàng dọc cách nhau 1,36 (không chồng mép). Khi tráo một nắp vòng ra trước, một nắp vòng ra sau.
+- Chỉ tráo hai nắp cạnh nhau, không lặp cặp vừa tráo (paws.js plan). 16 nhịp .75→.17 giây, rồi 20 nhịp .15→.07 giây (FAST).
+- tet.js: bỏ sao, hoa, đồng xu emoji rơi; chỉ còn 10 lì xì và cánh hoa 3D.
