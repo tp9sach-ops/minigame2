@@ -1,0 +1,14 @@
+/* Nút + thông báo gọn, đồng bộ (vàng kim trên nền đỏ), không emoji. Nạp SAU tet.css. */
+.btn{position:relative;overflow:hidden;display:block;width:100%;font:inherit;font-size:clamp(16px,4.4vw,20px);font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#5e0614;background:linear-gradient(180deg,#fff0a6 0%,#ffd44d 40%,#f7ae14 100%);border:0;border-radius:14px;padding:15px 20px 14px;cursor:pointer;text-shadow:0 1px 0 rgba(255,255,255,.55);box-shadow:inset 0 1px 0 #fffbe0,inset 0 -3px 0 rgba(160,90,0,.28),0 5px 0 #a8650a,0 14px 24px rgba(40,0,6,.45);transition:transform .08s,box-shadow .08s;touch-action:manipulation}
+.btn:after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:skewX(-20deg);animation:sheen 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,55%{left:-70%}100%{left:130%}}
+.btn:active{transform:translateY(4px);border-bottom-width:0;box-shadow:inset 0 1px 0 #fffbe0,inset 0 -2px 0 rgba(160,90,0,.28),0 1px 0 #a8650a,0 6px 12px rgba(40,0,6,.4)}
+.btn[disabled]{opacity:.75;filter:saturate(.6);cursor:default}.btn[disabled]:after{animation:none;display:none}
+.card{background:linear-gradient(180deg,rgba(96,10,24,.92),rgba(50,4,12,.96));border:0;border-top:2px solid #e9b949;box-shadow:0 -12px 32px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(8px)}
+.msg{width:max-content;max-width:92vw;padding:10px 22px;line-height:1.25;font-size:clamp(13px,3.8vw,18px);font-weight:700;letter-spacing:.01em;color:#ffeab0;background:rgba(58,6,14,.86);border:1.5px solid rgba(233,185,73,.9);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(4px)}
+.msg.big{font-weight:800;letter-spacing:.04em;color:#5e0614;background:linear-gradient(180deg,#fff0a6,#ffc21a 55%,#f0a000);border-color:#fff7cc;box-shadow:0 0 0 4px rgba(255,214,90,.25),0 10px 26px rgba(0,0,0,.4);animation:pul 1.4s ease-in-out infinite}
+.mute{background:rgba(58,6,14,.72);border:1.5px solid rgba(233,185,73,.75)}
+/* màn đầu: nút nổi trên cảnh hoa anh đào, không có nền card */
+#panel.start.card{background:transparent;border:0;box-shadow:none;backdrop-filter:none}
+/* thông báo dài được xuống dòng, không bị cắt chữ */
+#msg.msg{white-space:normal!important;text-align:center;text-overflow:clip}

@@ -37,7 +37,7 @@
     g.traverse(function (m) { m.frustumCulled = false; });
     return g;
   }
-  var hatRel = null, hatOff = null, patched = false, HAT_Y = .98, HAT_S = .92;
+  var hatRel = null, hatOff = null, patched = false, HAT_Y = .85, HAT_S = 1.02;
   /* màu cọp ấm hơn (cam vàng) – chỉ đổi màu da/lông, không đổi hình; decal logo ngực lùi lại để không đè lên nắp */
   function patchTiger(tg) {
     patched = true; window.__tg = tg;
@@ -78,8 +78,8 @@
     var k = tg.g.scale.x;
     if (!hatRel) {
       var qi = q.clone().invert();
-      hatRel = qi.clone().multiply(new TH.Quaternion().setFromEuler(new TH.Euler(-.05, 0, 0)));
-      hatOff = new TH.Vector3(0, k * HAT_Y, 0).applyQuaternion(qi);
+      hatRel = qi.clone().multiply(new TH.Quaternion().setFromEuler(new TH.Euler(-.2, 0, 0)));
+      hatOff = new TH.Vector3(0, k * HAT_Y, k * .2).applyQuaternion(qi);
       hat.scale.setScalar(k * HAT_S);
     }
     hat.position.copy(hatOff.clone().applyQuaternion(q).add(p));
@@ -94,6 +94,7 @@
     return new TH.ShapeGeometry(sh, 6);
   }
   function tree(kind, x, z, h) {
+    if (kind === 'dao' && window.HTBlossom) { var bt = window.HTBlossom.make(TH, { kind: 'dao', h: h * 1.25, pot: true }); bt.position.set(x, -1.4, z); S.add(bt); trees.push(bt); return; }
     var g = new TH.Group(), mai = kind === 'mai', col = mai ? 0xffd21a : 0xff8fb8, em = mai ? 0x8a5a00 : 0x8a1a4a;
     var bark = mat({ color: 0x4a2a16, roughness: .9 }), pot = mat({ color: 0xb3121f, roughness: .5, metalness: .1 }), goldM = mat({ color: 0xf6c21a, metalness: .7, roughness: .3 });
     var p1 = new TH.Mesh(new TH.CylinderGeometry(.5, .36, .6, 24), pot); p1.position.y = .3; g.add(p1);

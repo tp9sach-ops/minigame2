@@ -31,3 +31,14 @@ Chạy trọn vòng ở 390x800 và 1100x620: mở nắp → đậy → tráo �
 - Decal logo ngực cọp bị polygonOffset kéo lên trước nắp → đã giảm (-1) trong patchTiger; nắp dời về phía trước 0,25 và thân cọp lùi thêm 0,23 (paws.js) nên áo không che nắp. Không co giãn bộ phận nào.
 - Bỏ chữ Hán: emoji 🧧 (có chữ 福) thay bằng lì xì vẽ CSS (.lx) và 🌼/🎉 trong chú thích + ảnh chia sẻ.
 - Màu cọp cam vàng ấm hơn (shader chỉ đổi lông vàng, giữ yếm xanh và mõm trắng); lồng đèn 3D có gân, nắp vàng, tua rua; lồng đèn góc màn hình là SVG thay emoji 🏮.
+
+## Phiên 15/12/2026 (cảnh mở đầu hoa anh đào → đường làng → cửa hàng 9 Sạch)
+- Vào trang: cảnh 3D hoa anh đào rơi nhẹ + nút BẮT ĐẦU CHƠI (hiện ngay, cọp tải ngầm). Bấm nút: máy quay bay dọc đường làng Tết, rẽ vào cửa hàng Bánh Sầu Riêng 9 Sạch, lóe sáng rồi tới bàn tráo ly có cọp (~3 giây).
+- `blossom.js`: cây đào/anh đào/mai 3D dựng bằng code (HTBlossom.make). Mỗi cây 3 lần vẽ. Dùng cho đường làng, cửa hàng và cây trong bàn chơi (tet3d.js tree()).
+- `intro.js`: cảnh riêng V (dùng chung renderer R). API: HTIntro.init / render(dt) / play() / seek(u) / state(). shuffle.js gọi init sau khi dựng game, render thay R.render(S, cam) khi chưa 'done', play() trước run(info). Lỗi chỗ nào thì state='done' và game chạy như cũ.
+- Logo 9 Sạch lấy từ tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp (không tải được thì vẽ chữ 9 SẠCH). Biển Bánh Sầu Riêng / Chi nhánh Cần Thơ lấy theo store9sach.js của duanchuaon; Tách Hoa xanh bên kia đường.
+- Máy quay: đường cong ở hàm aim() (PP, LL), thời gian FLY = 3.1 giây. Muốn dài/ngắn đổi FLY.
+- `ui.css` (nạp sau tet.css): nút vàng kim, thông báo xuống dòng (#msg.msg white-space:normal) nên chữ dài không bị cắt.
+- Sửa theo video: nắp gần cọp hơn (z -.4 đến -.55), tay không chìm vào ngực (window.__T lean .4, dz .3 trong shuffle.js), mũ che kín trán (HAT_Y .85, HAT_S 1.02), bỏ emoji trên nút và chữ thông báo.
+- 3 file glb cây anh đào bạn gửi (sakura_tree_01 low poly 2,2MB; cherry_blossoms 20MB / 675 nghìn tam giác) chưa dùng trực tiếp vì quá nặng cho điện thoại; cây trong game dựng bằng code theo phong cách low-poly đó. Nếu muốn dùng đúng model sakura_tree_01 thì cần GLTFLoader + đưa file lên repo (2,2MB).
+- Đã chụp thử trên Chromium giả lập 390x700 và 1100x620; chưa thử iPhone/Zalo thật, chưa nghe nhạc.
