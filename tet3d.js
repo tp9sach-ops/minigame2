@@ -22,18 +22,17 @@
     return new TH.ExtrudeGeometry(sh, { depth: .035, bevelEnabled: true, bevelSize: .012, bevelThickness: .012, bevelSegments: 2 });
   }
   function makeHat() {
-    var BLACK = mat({ color: 0x15100e, roughness: .38, metalness: .15, emissive: 0x1a0c0c, emissiveIntensity: .6 }),
-        GOLD = mat({ color: 0xf6c21a, roughness: .28, metalness: .75, emissive: 0x5a3a00, emissiveIntensity: .55 }),
-        RED = mat({ color: 0xd9142c, roughness: .35, metalness: .2, emissive: 0x6a0010, emissiveIntensity: .6 });
-    var g = new TH.Group(), pr = [[0, 0], [.62, 0], [.64, .06], [.6, .16], [.56, .42], [.5, .62], [.38, .7], [0, .72]].map(function (p) { return new TH.Vector2(p[0], p[1]); });
-    var cap = new TH.Mesh(new TH.LatheGeometry(pr, 40), BLACK); g.add(cap);
-    var rim = new TH.Mesh(new TH.TorusGeometry(.63, .035, 10, 40), GOLD); rim.rotation.x = Math.PI / 2; rim.position.y = .035; g.add(rim);
-    var band = new TH.Mesh(new TH.CylinderGeometry(.585, .6, .09, 40, 1, true), RED); band.position.y = .24; g.add(band);
-    var pl = new TH.Mesh(new TH.CircleGeometry(.19, 28), new TH.MeshBasicMaterial({ map: plaqueTex(), transparent: true })); pl.position.set(0, .4, .565); pl.rotation.x = -.12; g.add(pl);
+    var RED = mat({ color: 0xc90f1f, roughness: .42, metalness: .15, emissive: 0x55000a, emissiveIntensity: .6 }),
+        GOLD = mat({ color: 0xffc61a, roughness: .25, metalness: .7, emissive: 0x6a4200, emissiveIntensity: .6 });
+    var g = new TH.Group(), V = function (p) { return new TH.Vector2(p[0], p[1]); };
+    g.add(new TH.Mesh(new TH.LatheGeometry([[0, 0], [.66, 0], [.65, .2], [.58, .4], [.4, .48], [0, .5]].map(V), 40), RED));
+    var crown = new TH.Mesh(new TH.SphereGeometry(.46, 32, 18, 0, 6.283, 0, 1.571), RED); crown.scale.set(1, 1.05, .8); crown.position.set(0, .4, -.16); g.add(crown);
+    [[.665, .04, .055], [.6, .37, .03]].forEach(function (r) { var t = new TH.Mesh(new TH.TorusGeometry(r[0], r[2], 10, 48), GOLD); t.rotation.x = Math.PI / 2; t.position.y = r[1]; g.add(t); });
+    var pearl = new TH.Mesh(new TH.SphereGeometry(.11, 20, 14), GOLD); pearl.position.set(0, .94, -.16); g.add(pearl);
+    var pl = new TH.Mesh(new TH.CircleGeometry(.23, 32), new TH.MeshBasicMaterial({ map: plaqueTex(), transparent: true, toneMapped: false })); pl.position.set(0, .23, .68); pl.rotation.x = -.06; g.add(pl);
     [-1, 1].forEach(function (s) {
-      var holder = new TH.Group(), edge = new TH.Mesh(wingGeo(.46, .2), GOLD), body = new TH.Mesh(wingGeo(.43, .15), BLACK); body.position.set(.02, 0, .03);
-      holder.add(edge, body); holder.position.set(s * .5, .44, -.3); holder.rotation.z = s * .2; holder.rotation.y = s > 0 ? -.32 : Math.PI + .32;
-      if (s < 0) holder.position.x = -.5; g.add(holder);
+      var w = new TH.Group(), edge = new TH.Mesh(wingGeo(.62, .26), GOLD), body = new TH.Mesh(wingGeo(.56, .17), RED); body.position.set(.02, 0, .03);
+      w.add(edge, body); w.position.set(s * .52, .32, -.2); w.scale.x = s; w.rotation.z = s * .14; g.add(w);
     });
     g.traverse(function (m) { m.frustumCulled = false; });
     return g;
@@ -42,6 +41,14 @@
   /* màu cọp ấm hơn (cam vàng) – chỉ đổi màu da/lông, không đổi hình; decal logo ngực lùi lại để không đè lên nắp */
   function patchTiger(tg) {
     patched = true; window.__tg = tg;
+    /* đội mũ thì chùm lông đỉnh đầu nằm trong mũ: bỏ vẽ các mặt thuộc xương 'hair' (không co giãn gì) */
+    tg.g.traverse(function (m) {
+      if (!m.isSkinnedMesh) return; var ge = m.geometry, si = ge.attributes.skinIndex, sw = ge.attributes.skinWeight, ix = ge.index; if (!si || !ix) return;
+      var h = window.TigerRig.IDX.hair, keep = [], i, j, v, n, a = ['getX', 'getY', 'getZ', 'getW'];
+      function isHair(v) { var t = 0, all = 0; for (j = 0; j < 4; j++) { var wt = sw[a[j]](v); all += wt; if (si[a[j]](v) === h) t += wt; } return t > all * .35; }
+      for (i = 0; i < ix.count; i += 3) { n = 0; for (v = 0; v < 3; v++) if (isHair(ix.getX(i + v))) n++; if (n < 2) keep.push(ix.getX(i), ix.getX(i + 1), ix.getX(i + 2)); }
+      ge.setIndex(keep);
+    });
     tg.g.traverse(function (m) {
       var ms = m.material; if (!m.isMesh || !ms) return; (Array.isArray(ms) ? ms : [ms]).forEach(function (mt) {
         if (mt.polygonOffset && mt.polygonOffsetFactor < 0) { mt.polygonOffsetFactor = -1; mt.polygonOffsetUnits = -1; mt.needsUpdate = true; }
@@ -51,7 +58,7 @@
             sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' +
               'float mx_ = max(max(diffuseColor.r, diffuseColor.g), diffuseColor.b), mn_ = min(min(diffuseColor.r, diffuseColor.g), diffuseColor.b);\n' +
               'float sat_ = (mx_ - mn_) / max(mx_, .001); float w_ = smoothstep(.10, .34, sat_) * step(diffuseColor.g, diffuseColor.r * 1.03) * step(diffuseColor.b, diffuseColor.g);\n' +
-              'vec3 warm_ = vec3(1.0, .56, .20) * mx_ * 1.08; diffuseColor.rgb = mix(diffuseColor.rgb, warm_, w_ * .88);');
+              'vec3 warm_ = vec3(1.0, .47, .07) * mx_ * 1.05; diffuseColor.rgb = mix(diffuseColor.rgb, warm_, w_ * .95);');
           };
           mt.customProgramCacheKey = function () { return 'warm1'; }; mt.needsUpdate = true;
         }
