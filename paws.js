@@ -121,11 +121,19 @@
       on = false;
     },
     /* chậm -> nhanh, cuối là một tràng cực nhanh. Chỉ tráo hai nắp cạnh nhau (tay không dãn, nắp không đụng nắp thứ ba),
-       không lặp lại cặp vừa tráo. */
+       không lặp lại cặp vừa tráo.
+       GIAI ĐOẠN ĐẦU (chậm) dài đúng SLOW_SEC giây (tính cả thời gian tay với tới nắp), tối đa SLOW_MAX nhịp, kết thúc ở END giây/nhịp
+       để nối liền mạch với tràng nhanh. Muốn đổi thời gian giai đoạn đầu: sửa SLOW_SEC. */
     plan: function (LG, n) {
-      var last = -1, FAST = 20;
+      var last = -1, FAST = 20, SLOW_SEC = 3, SLOW_MAX = 8, END = .17;
       function pair() { var a; do { a = Math.floor(Math.random() * 4); } while (a === last); last = a; return [[a, a + 1]]; }
-      var steps = LG.plan(5, n, .75, .17).map(function (s) { return { dur: s.dur, pairs: pair() }; });
+      /* một nhịp tốn: thời lượng tráo + thời gian tay với tới (grab bỏ qua chờ khi dur < .2) */
+      function cost(d) { return d + (d < .2 ? 0 : Math.min(.22, d * .35)); }
+      var cnt = Math.max(1, Math.min(n, SLOW_MAX));
+      function total(t0) { var s = 0, k, u; for (k = 0; k < cnt; k++) { u = cnt > 1 ? k / (cnt - 1) : 1; s += cost(t0 + (END - t0) * Math.pow(u, .8)); } return s; }
+      var lo = END, hi = 1.5, i;
+      for (i = 0; i < 30; i++) { var mid = (lo + hi) / 2; if (total(mid) > SLOW_SEC) hi = mid; else lo = mid; }
+      var steps = LG.plan(5, cnt, lo, END).map(function (s) { return { dur: s.dur, pairs: pair() }; });
       for (var k = 0; k < FAST; k++) steps.push({ dur: Math.max(.07, .15 - k * .006), pairs: pair() });
       return steps;
     }
