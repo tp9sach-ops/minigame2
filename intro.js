@@ -58,9 +58,10 @@ window.HTStores = { build: function (THREE) {
      HTIntro.init({TH,S,R,cam,tgt,tiger})  dựng cảnh riêng (V) dùng chung renderer R
      HTIntro.render(dt)                    true = đã vẽ cảnh mở đầu (bỏ qua cảnh game), false = vẽ cảnh game như thường
      HTIntro.play()                        Promise, xong sau ~3,3 giây khi máy quay vào tới trong cửa hàng
+     HTIntro.skip()                        (nút BỎ QUA) cắt thẳng vào bàn tráo ly, không lóe sáng; chờ cọp tải xong nếu chưa kịp
    Hỏng chỗ nào thì bỏ qua: game vẫn chạy bình thường. Kiểm thử: HTIntro.seek(0..1), HTIntro.state(). */
 (function () {
-  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.3;
+  var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.3, skipBtn = null, skipping = false;
   var live = [], logoImg = null, logoOK = false, trees = [], lants = [], lantMesh = null, petals = [], cw = 0, ch = 0;
   var LOGO = 'https://tp9sach-ops.github.io/duanchuaon/assets/logo-9sach.webp';
   var GREEN = '#1b6f3a', YELLOW = '#f6c211', ORANGE = '#f2a31b', RED = '#d8262c';
@@ -291,8 +292,26 @@ window.HTStores = { build: function (THREE) {
     var w = innerWidth, h = innerHeight; if (w === cw && h === ch) return; cw = w; ch = h; var a = w / h;
     camV.aspect = a; camV.fov = a < .8 ? 68 : a < 1.2 ? 60 : 52; camV.updateProjectionMatrix();
   }
+  /* nút BỎ QUA: hiện suốt lúc máy quay bay, bấm thì cắt thẳng vào bàn tráo ly */
+  function removeSkip() { if (skipBtn) { try { skipBtn.remove(); } catch (e) {} skipBtn = null; } }
+  function addSkip() {
+    if (skipBtn || !document.body) return;
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'BỎ QUA \u00bb'; b.setAttribute('aria-label', 'Bỏ qua cảnh mở đầu');
+    b.style.cssText = 'position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;padding:10px 20px;border:2px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(122,10,28,.72);color:#fff7d6;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation';
+    b.addEventListener('click', function (e) { e.stopPropagation(); skip(); });
+    document.body.appendChild(b); skipBtn = b;
+  }
+  function skip() {
+    if (state !== 'fly' || skipping) return; skipping = true; removeSkip();
+    function cut() {
+      if (state === 'done') return; state = 'done';
+      if (fx) { try { fx.remove(); } catch (e) {} fx = null; }
+      var r = resolveFn; resolveFn = null; if (r) r();
+    }
+    var g = window.__gameReady; if (g && g.then) g.then(cut, cut); else cut();   /* cọp chưa tải xong thì chờ, kẻo thấy bàn trống */
+  }
   function finish() {
-    state = 'done'; var f = fx; if (f) { f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 1s ease-out'; f.style.opacity = 0; setTimeout(function () { try { f.remove(); } catch (e) {} }, 1200); }
+    state = 'done'; removeSkip(); var f = fx; if (f) { f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 1s ease-out'; f.style.opacity = 0; setTimeout(function () { try { f.remove(); } catch (e) {} }, 1200); }
     var r = resolveFn; resolveFn = null; if (r) r();
   }
   /* biên dịch sẵn shader của cảnh game khi cọp đã tải xong (lúc khách còn đứng ở màn đầu) để lúc chuyển cảnh không bị khựng */
@@ -306,9 +325,10 @@ window.HTStores = { build: function (THREE) {
     init: function (o) { TH = o.TH; R = o.R; try { if (!window.HTBlossom) throw 0; build(); window.HTIntroReady = true; pre(o); } catch (e) { console.warn('Cảnh mở đầu lỗi, bỏ qua', e); state = 'done'; } },
     state: function () { return state; },
     seek: function (u) { seekU = (u === null || u === undefined) ? null : u; },
+    skip: skip,
     play: function () {
       if (!built || state !== 'start') return Promise.resolve();
-      state = 'fly'; tFly0 = performance.now();
+      state = 'fly'; skipping = false; tFly0 = performance.now(); addSkip();
       return new Promise(function (ok) { resolveFn = ok; });
     },
     render: function (dt) {
@@ -323,7 +343,7 @@ window.HTStores = { build: function (THREE) {
         R.render(V, camV);
         if (state === 'fly' && u >= 1 && seekU === null) { finish(); return false; }
         return true;
-      } catch (e) { console.warn('Cảnh mở đầu lỗi khi vẽ, bỏ qua', e); state = 'done'; if (fx) fx.remove(); var r = resolveFn; resolveFn = null; if (r) r(); return false; }
+      } catch (e) { console.warn('Cảnh mở đầu lỗi khi vẽ, bỏ qua', e); state = 'done'; removeSkip(); if (fx) fx.remove(); var r = resolveFn; resolveFn = null; if (r) r(); return false; }
     }
   };
 })();
