@@ -58,7 +58,8 @@ window.HTStores = { build: function (THREE) {
      HTIntro.init({TH,S,R,cam,tgt,tiger})  dựng cảnh riêng (V) dùng chung renderer R
      HTIntro.render(dt)                    true = đã vẽ cảnh mở đầu (bỏ qua cảnh game), false = vẽ cảnh game như thường
      HTIntro.play()                        Promise, xong sau ~3,3 giây khi máy quay vào tới trong cửa hàng
-     HTIntro.skip()                        (nút BỎ QUA) cắt thẳng vào bàn tráo ly, không lóe sáng; chờ cọp tải xong nếu chưa kịp
+     HTIntro.skip()                        (nút BỎ QUA, hiện NGAY từ lúc mở game) cắt thẳng vào bàn tráo ly, không lóe sáng; chờ cọp tải xong nếu chưa kịp.
+                                           Bấm lúc chưa bấm BẮT ĐẦU (state 'start') thì play() sau đó trả về ngay, không bay.
    Hỏng chỗ nào thì bỏ qua: game vẫn chạy bình thường. Kiểm thử: HTIntro.seek(0..1), HTIntro.state(). */
 (function () {
   var TH, R, V, camV, state = 'start', built = false, seekU = null, tFly0 = 0, resolveFn = null, tm = 0, fx = null, FLY = 3.3, skipBtn = null, skipping = false;
@@ -292,17 +293,17 @@ window.HTStores = { build: function (THREE) {
     var w = innerWidth, h = innerHeight; if (w === cw && h === ch) return; cw = w; ch = h; var a = w / h;
     camV.aspect = a; camV.fov = a < .8 ? 68 : a < 1.2 ? 60 : 52; camV.updateProjectionMatrix();
   }
-  /* nút BỎ QUA: hiện suốt lúc máy quay bay, bấm thì cắt thẳng vào bàn tráo ly */
+  /* nút BỎ QUA: hiện NGAY từ lúc mở game (cảnh hoa anh đào) và suốt lúc máy quay bay; bấm thì cắt thẳng vào bàn tráo ly */
   function removeSkip() { if (skipBtn) { try { skipBtn.remove(); } catch (e) {} skipBtn = null; } }
   function addSkip() {
     if (skipBtn || !document.body) return;
     var b = document.createElement('button'); b.type = 'button'; b.textContent = 'BỎ QUA \u00bb'; b.setAttribute('aria-label', 'Bỏ qua cảnh mở đầu');
-    b.style.cssText = 'position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:12;padding:10px 20px;border:2px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(122,10,28,.72);color:#fff7d6;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation';
+    b.style.cssText = 'position:fixed;right:calc(14px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;padding:10px 20px;border:2px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(122,10,28,.72);color:#fff7d6;font:800 15px "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation';
     b.addEventListener('click', function (e) { e.stopPropagation(); skip(); });
     document.body.appendChild(b); skipBtn = b;
   }
   function skip() {
-    if (state !== 'fly' || skipping) return; skipping = true; removeSkip();
+    if ((state !== 'fly' && state !== 'start') || skipping) return; skipping = true; removeSkip();
     function cut() {
       if (state === 'done') return; state = 'done';
       if (fx) { try { fx.remove(); } catch (e) {} fx = null; }
@@ -322,13 +323,13 @@ window.HTStores = { build: function (THREE) {
     })();
   }
   window.HTIntro = {
-    init: function (o) { TH = o.TH; R = o.R; try { if (!window.HTBlossom) throw 0; build(); window.HTIntroReady = true; pre(o); } catch (e) { console.warn('Cảnh mở đầu lỗi, bỏ qua', e); state = 'done'; } },
+    init: function (o) { TH = o.TH; R = o.R; try { if (!window.HTBlossom) throw 0; build(); window.HTIntroReady = true; pre(o); addSkip(); } catch (e) { console.warn('Cảnh mở đầu lỗi, bỏ qua', e); state = 'done'; } },
     state: function () { return state; },
     seek: function (u) { seekU = (u === null || u === undefined) ? null : u; },
     skip: skip,
     play: function () {
-      if (!built || state !== 'start') return Promise.resolve();
-      state = 'fly'; skipping = false; tFly0 = performance.now(); addSkip();
+      if (!built || state !== 'start' || skipping) return Promise.resolve();
+      state = 'fly'; tFly0 = performance.now(); addSkip();
       return new Promise(function (ok) { resolveFn = ok; });
     },
     render: function (dt) {
